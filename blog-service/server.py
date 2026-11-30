@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 SITE = Path(os.environ.get("KWONYC_SITE", ROOT.parent / "site"))
 DB = Path(os.environ.get("KWONYC_DB", ROOT / "blog.sqlite3"))
 ORIGIN = os.environ.get("KWONYC_ORIGIN", "https://studiokwonyc.com")
-CATEGORIES = {"camp": "AI 캠프 회고", "life": "일상"}
+CATEGORIES = {"camp": "SK 네트웍스 Family AI 캠프 39기", "life": "일상"}
 IMAGE = re.compile(r"!\[([^\]]*)\]\((attachment-[a-z0-9-]+)\)")
 MAX_REQUEST = 12 * 1024 * 1024
 
