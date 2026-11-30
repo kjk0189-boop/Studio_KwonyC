@@ -220,6 +220,7 @@ def get_posts(db):
         posts.append({
             "slug": draft["slug"], "title": draft["title"], "categoryLabel": CATEGORIES[draft["category"]],
             "published": bool(public), "url": addresses.public_url(public) if public else None,
+            "previousUrl": addresses.previous_url(public) if public else None,
         })
     return posts
 
@@ -336,20 +337,21 @@ class Handler(BaseHTTPRequestHandler):
             media = re.fullmatch(r"/blog/media/([^/]+)/(attachment-[a-z0-9-]+)", path)
             match = article or media
             if match:
-                slug = article[2] if article else media[1]
+                slug = addresses.canonical_slug(article[1], article[2]) if article else media[1]
                 record = db.execute("SELECT content, published FROM posts WHERE slug=?", (slug,)).fetchone() if addresses.is_slug(slug) else None
                 if record:
                     post = json.loads(record["content"])
                     if media and media[2] in post["images"]:
                         mime, data = picture(post["images"][media[2]])
                         return self.respond(200, data, mime)
-                    if article and article[1] == "posts" and post.get("permalinkCategory", "posts") != "posts":
-                        self.send_response(308)
-                        self.send_header("Location", addresses.public_url(post))
-                        self.end_headers()
-                        return
                     if article and (article[1] == "posts" or article[1] == post.get("permalinkCategory")):
-                        self.track(db, addresses.public_url(post), signed_in)
+                        target = addresses.public_url(post)
+                        if path != unquote(target):
+                            self.send_response(308)
+                            self.send_header("Location", target)
+                            self.end_headers()
+                            return
+                        self.track(db, target, signed_in)
                         title = html.escape(post["title"])
                         template = (SITE / "blog/index.html").read_text(encoding="utf-8")
                         content = (

@@ -62,10 +62,14 @@ def render(path, posts, stats, status):
     else:
         action = ""
         daily = "".join(f'<tr><td>{day}</td><td>{views:,}</td></tr>' for day, views in stats["days"].items())
-        labels = {post["url"]: post["title"] for post in posts if post["published"]}
+        counts = dict(stats["posts"])
+        totals = [
+            (post["title"], sum(counts.get(url, 0) for url in {post["url"], post["previousUrl"]}))
+            for post in posts if post["published"]
+        ]
         ranking = "".join(
-            f'<tr><td>{html.escape(labels[url])}</td><td>{views:,}</td></tr>'
-            for url, views in stats["posts"] if url in labels
+            f'<tr><td>{html.escape(title)}</td><td>{views:,}</td></tr>'
+            for title, views in sorted(totals, key=lambda item: item[1], reverse=True) if views
         ) or '<tr><td colspan="2">집계된 공개 글 조회가 없어요.</td></tr>'
         content = (
             '<p>한국 시간 기준 최근 7일 공개 Blog 조회예요. 로그인한 관리자와 고유 방문자 구분은 별도로 집계하지 않아요.</p>'
