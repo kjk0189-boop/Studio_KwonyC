@@ -15,7 +15,8 @@ for (const page of ['index.html','work/index.html','about/index.html','notes/ind
   const pageHtml = await readFile(resolve(root,'site',page),'utf8');
   const resources = [...pageHtml.matchAll(/(?:src|href)="([^"#]+)"/g)]
     .map(match => match[1]).filter(url => url.startsWith('/') && !url.startsWith('//'));
-  for (const url of resources) {
+  for (const resource of resources) {
+    const url = resource.split("?", 1)[0];
     await access(resolve(root,'site','.' + url + (url.endsWith('/') ? 'index.html' : '')));
     resourceCount++;
   }

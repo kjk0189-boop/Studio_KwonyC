@@ -28,10 +28,11 @@ main > :first-child { animation: page-enter .22s ease-out both; }
 .blog-article hr { border:0; border-top:1px solid #bcc9dc; margin:1.5rem 0; }
 .blog-article :is(h3,h4,h5,h6) { margin:1.15rem 0 .45rem; font-weight:700; }
 
-#blog-posts .note-row { grid-template-columns: minmax(170px, 1fr) minmax(0, 3fr) 105px 26px; }
-#blog-posts .note-category { font: 600 14px/1.45 var(--sans); color: #384966; letter-spacing: normal; }
+#blog-posts .note-row { grid-template-columns: minmax(210px, 1fr) minmax(0, 3fr) 105px 26px; }
+#blog-posts .note-category { font: 650 16px/1.45 var(--sans); color: #253653; letter-spacing: normal; }
 #blog-posts .note-row h3 { font-size: clamp(17px, 2vw, 20px); line-height: 1.5; }
-#blog-posts .note-date { font-size: 12px; }
+#blog-posts .note-date { font: 600 15px/1.4 var(--sans); color: #384966; }
 @media (max-width: 760px) {
   #blog-posts .note-row { grid-template-columns: minmax(0, 1fr) 25px; gap: 8px 12px; }
+  #blog-posts .note-category, #blog-posts .note-date { font-size: 15px; }
 }

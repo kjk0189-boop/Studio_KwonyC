@@ -191,3 +191,25 @@ unpublish.addEventListener('click', operate(async () => {
 const editPost = new URLSearchParams(location.search).get('post');
 operate(() => editPost ? openPost(editPost, false) : loadList())();
 refresh();
+
+function exportMarkdown() {
+  const postTitle = title.value.trim().replace(/[\r\n]+/g, ' ');
+  const source = body.value;
+  if (!source.trim()) {
+    status.textContent = '내려받을 본문을 먼저 입력해 주세요.';
+    return;
+  }
+  const hasTitle = /^\uFEFF?\s*#\s+\S/.test(source);
+  const markdown = postTitle && !hasTitle ? '# ' + postTitle + '\n\n' + source : source;
+  const filename = (postTitle.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').replace(/[. ]+$/g, '').slice(0, 90) || 'blog-draft') + '.md';
+  const url = URL.createObjectURL(new Blob([markdown], {type: 'text/markdown;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = 'Markdown 원고를 내려받았어요.';
+}
+document.querySelector('#md-export').addEventListener('click', exportMarkdown);
