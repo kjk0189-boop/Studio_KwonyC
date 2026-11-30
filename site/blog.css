@@ -20,3 +20,4 @@ main > :first-child { animation: page-enter .22s ease-out both; }
 .blog-article .experiment { margin-block: 2rem; padding: clamp(1rem, 4vw, 2.2rem); background: #f4f4f0; }
 .blog-article pre { padding: 1rem; background: #17233b; color: white; overflow: auto; }
 .blog-article img { display:block; max-width:100%; height:auto; margin-block:1rem; }
+.blog-admin-links { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:.6rem; } .blog-admin-links a { border:1px solid #bec7d6; border-radius:6px; padding:.45rem .7rem; font-size:.9rem; }

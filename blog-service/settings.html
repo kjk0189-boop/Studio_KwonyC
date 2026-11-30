@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>개인 설정 · Studio KWONYC</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/editor.css"><script defer src="/admin/account.js"></script></head>
+<body><main class="admin-shell account-shell">
+<header class="admin-top"><strong>Studio KWONYC · 관리자</strong><a href="/blog/">← Blog</a></header>
+<h1>개인 설정</h1>
+<div class="account-actions"><a href="/admin/">글쓰기</a><button type="button" id="logout">로그아웃</button></div>
+<section class="account-panel"><h2>비밀번호 변경</h2><form id="password-form" class="account-form">
+<label for="current">현재 비밀번호</label><input id="current" name="current" type="password" autocomplete="current-password" required maxlength="128">
+<label for="new">새 비밀번호</label><input id="new" name="new" type="password" autocomplete="new-password" required minlength="14" maxlength="128">
+<label for="confirm">새 비밀번호 확인</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="14" maxlength="128">
+<button type="submit">비밀번호 변경</button></form></section>
+<section class="account-panel"><h2>최근 7일 Blog 조회 수</h2><p>한국 시간 기준입니다. 집계 시작 이후의 글 목록과 본문 요청을 세며, 로그인한 관리자 요청은 제외합니다. 순 방문자 수는 제공하지 않습니다.</p>
+<table class="traffic-table"><thead><tr><th scope="col">날짜</th><th scope="col">조회 수</th></tr></thead><tbody id="traffic"></tbody></table></section>
+<p role="status" class="account-status"></p>
+</main></body></html>

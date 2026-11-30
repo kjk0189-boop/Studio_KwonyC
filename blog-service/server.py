@@ -12,6 +12,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import account
+
 ROOT = Path(__file__).resolve().parent
 SITE = Path(os.environ.get("KWONYC_SITE", ROOT.parent / "site"))
 DB = Path(os.environ.get("KWONYC_DB", ROOT / "blog.sqlite3"))
@@ -34,6 +36,7 @@ def initialize():
         CREATE TABLE IF NOT EXISTS drafts (slug TEXT PRIMARY KEY, content TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS posts (slug TEXT PRIMARY KEY, content TEXT NOT NULL, published TEXT NOT NULL);
         """)
+        account.initialize(db)
 
 
 def picture(value):
@@ -167,39 +170,70 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-    def respond(self, status, content, mime="text/plain; charset=utf-8"):
+    def respond(self, status, content, mime="text/plain; charset=utf-8", cookie=None):
         data = content.encode("utf-8") if isinstance(content, str) else content
         self.send_response(status)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        if cookie is not None:
+            self.send_header("Set-Cookie", cookie)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
 
-    def json(self, status, content):
-        self.respond(status, json.dumps(content, ensure_ascii=False), "application/json; charset=utf-8")
+    def json(self, status, content, cookie=None):
+        self.respond(status, json.dumps(content, ensure_ascii=False), "application/json; charset=utf-8", cookie)
 
-    def admin(self):
-        if self.headers.get("X-Kwonyc-Admin") != "verified":
-            self.respond(403, "Forbidden")
+    def private_page(self, path):
+        pages = {
+            "/admin/login/": ("login.html", "text/html"),
+            "/admin/settings/": ("settings.html", "text/html"),
+            "/admin/": ("admin.html", "text/html"),
+            "/admin/editor.js": ("editor.js", "text/javascript"),
+            "/admin/editor.css": ("editor.css", "text/css"),
+            "/admin/account.js": ("account.js", "text/javascript"),
+        }
+        if path not in pages:
             return False
+        if path in ("/admin/login/", "/admin/editor.css", "/admin/account.js"):
+            return self.serve_admin_file(*pages[path])
+        with closing(connect()) as db:
+            if not account.authorized(db, self.headers):
+                if path in ("/admin/", "/admin/settings/"):
+                    self.send_response(303)
+                    self.send_header("Location", "/admin/login/")
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                else:
+                    self.json(401, {"error": "관리자 로그인이 필요해요."})
+                return True
+        return self.serve_admin_file(*pages[path])
+
+    def serve_admin_file(self, filename, mime):
+        self.respond(200, (ROOT / filename).read_bytes(), mime + "; charset=utf-8")
         return True
+
+    def track(self, db, path, signed_in):
+        if self.command == "GET" and not signed_in:
+            with db:
+                account.view(db, path)
 
     def do_HEAD(self):
         self.do_GET()
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path.startswith("/admin/") and not self.admin():
+        if self.private_page(path):
             return
-        static = {"/admin/": ("admin.html", "text/html"), "/admin/editor.js": ("editor.js", "text/javascript"), "/admin/editor.css": ("editor.css", "text/css")}
-        if path in static:
-            name, mime = static[path]
-            return self.respond(200, (ROOT / name).read_bytes(), mime + "; charset=utf-8")
         with closing(connect()) as db:
+            signed_in = account.authorized(db, self.headers)
+            if path.startswith("/admin/api/") and not signed_in:
+                return self.json(401, {"error": "관리자 로그인이 필요해요."})
+            if path == "/admin/api/traffic":
+                return self.json(200, account.traffic(db))
             if path == "/admin/api/posts":
                 records = db.execute("SELECT drafts.slug, drafts.content, posts.slug IS NOT NULL AS published FROM drafts LEFT JOIN posts USING(slug) ORDER BY drafts.rowid DESC")
                 return self.json(200, [{"slug": item["slug"], "title": json.loads(item["content"])["title"], "published": bool(item["published"])} for item in records])
@@ -209,6 +243,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, json.loads(record["content"])) if record else self.json(404, {"error": "초안을 찾을 수 없어요."})
             if path == "/blog/":
                 page = (SITE / "blog/index.html").read_text(encoding="utf-8")
+                self.track(db, path, signed_in)
+                if signed_in:
+                    actions = '<nav class="blog-admin-links" aria-label="블로그 관리"><a href="/admin/">글쓰기</a> <a href="/admin/settings/">개인 설정</a></nav>'
+                    page = page.replace('<h2>Blog<span>.</span></h2></div>', '<h2>Blog<span>.</span></h2>' + actions + '</div>', 1)
                 records = list(db.execute("SELECT content, published FROM posts ORDER BY published DESC"))
                 if records:
                     container = '<div class="note-list" id="blog-posts">'
@@ -226,6 +264,7 @@ class Handler(BaseHTTPRequestHandler):
                         mime, data = picture(post["images"][media[2]])
                         return self.respond(200, data, mime)
                     if article:
+                        self.track(db, path, signed_in)
                         title = html.escape(post["title"])
                         template = (SITE / "blog/index.html").read_text(encoding="utf-8")
                         content = (
@@ -240,19 +279,35 @@ class Handler(BaseHTTPRequestHandler):
         return self.respond(404, "Not found")
 
     def do_POST(self):
-        if self.path not in ("/admin/api/save", "/admin/api/publish", "/admin/api/unpublish"):
+        actions = ("/admin/api/save", "/admin/api/publish", "/admin/api/unpublish", "/admin/api/login", "/admin/api/logout", "/admin/api/password")
+        if self.path not in actions:
             return self.respond(404, "Not found")
-        if not self.admin():
-            return
-        if self.headers.get("X-Editor-Request") != "1" or self.headers.get("Origin", ORIGIN) != ORIGIN or self.headers.get_content_type() != "application/json":
+        if self.headers.get("X-Editor-Request") != "1" or self.headers.get("Origin") != ORIGIN or self.headers.get_content_type() != "application/json":
             return self.json(403, {"error": "허용되지 않은 요청이에요."})
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= MAX_REQUEST:
+            small_request = self.path.endswith(("/login", "/logout", "/password", "/unpublish"))
+            if not 0 < size <= (4096 if small_request else MAX_REQUEST):
                 return self.json(413, {"error": "원고와 이미지 용량이 너무 커요."})
             raw = json.loads(self.rfile.read(size))
+            if not isinstance(raw, dict):
+                raise ValueError("요청 데이터를 확인해 주세요.")
             with closing(connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
+                if self.path.endswith("/login"):
+                    result = account.log_in(db, raw)
+                    db.commit()
+                    return self.json(*result)
+                if not account.authorized(db, self.headers):
+                    return self.json(401, {"error": "관리자 로그인이 필요해요."})
+                if self.path.endswith("/password"):
+                    result = account.change_password(db, raw)
+                    db.commit()
+                    return self.json(*result)
+                if self.path.endswith("/logout"):
+                    db.execute("DELETE FROM admin_sessions WHERE token=?", (account.session_key(self.headers),))
+                    db.commit()
+                    return self.json(200, {"ok": True}, account.cookie())
                 if self.path.endswith("/unpublish"):
                     slug = raw.get("slug", "") if isinstance(raw, dict) else ""
                     if not isinstance(slug, str) or not SLUG.fullmatch(slug):

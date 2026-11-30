@@ -16,6 +16,8 @@ fragment="$fragment_dir/admin.caddy"
 config=/etc/caddy/Caddyfile
 unit=/etc/systemd/system/studio-kwonyc-blog.service
 backup="$root/backups/$release"
+secret_dir=/etc/studio-kwonyc-blog
+secret="$secret_dir/initial-password"
 previous=$(readlink "$root/current" || true)
 
 printf '%s  %s\n' "$archive_hash" "$archive" | sha256sum -c -
@@ -24,6 +26,7 @@ install -d -m 0700 "$backup"
 cp -p "$config" "$backup/Caddyfile"
 if [ -e "$unit" ]; then cp -p "$unit" "$backup/unit"; fi
 if [ -e "$fragment" ]; then cp -p "$fragment" "$backup/fragment"; fi
+if [ -e "$secret" ]; then cp -p "$secret" "$backup/secret"; fi
 enabled=$(systemctl is-enabled studio-kwonyc-blog.service 2>/dev/null || true)
 restore() {
     result=$?
@@ -31,6 +34,7 @@ restore() {
     if [ "$result" -ne 0 ]; then
         cp -p "$backup/Caddyfile" "$config"
         if [ -f "$backup/fragment" ]; then cp -p "$backup/fragment" "$fragment"; else rm -f "$fragment"; fi
+        if [ -f "$backup/secret" ]; then cp -p "$backup/secret" "$secret"; else rm -f "$secret"; fi
         if [ -f "$backup/unit" ]; then cp -p "$backup/unit" "$unit"; else rm -f "$unit"; fi
         if [ -n "$previous" ]; then
             ln -s "$previous" "$root/rollback-$release"
@@ -52,22 +56,22 @@ trap 'exit 1' HUP INT TERM
 tar -xzf "$archive" -C "$destination" --no-same-owner
 test -s "$destination/server.py"
 test -s "$destination/admin.html"
-if [ ! -f "$fragment" ]; then
-    IFS= read -r hash || { echo "Missing administrator hash." >&2; exit 1; }
-    hash=$(printf %s "$hash" | tr -d '\r')
-    printf '%s\n' "$hash" | grep -Eq '^\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53}$'
-    cat > "$fragment" <<EOF
+if [ ! -f "$secret" ]; then
+    IFS= read -r initial || { echo "Missing initial password hash." >&2; exit 1; }
+    initial=$(printf %s "$initial" | tr -d '\r')
+    printf '%s\n' "$initial" | grep -Eq '^[a-f0-9]{32}:[a-f0-9]{128}$'
+    install -d -m 0700 "$secret_dir"
+    (umask 077; printf '%s\n' "$initial" > "$secret")
+fi
+cat > "$fragment" <<'CADDY'
 @blogAdmin path /admin /admin/*
 @blogPublic path /blog/ /blog/posts/* /blog/media/*
 handle @blogAdmin {
-    basic_auth bcrypt "Studio KWONYC" {
-        kwonyc $hash
-    }
     @adminRoot path /admin
     redir @adminRoot /admin/ 308
     reverse_proxy 127.0.0.1:4191 {
         header_up -Authorization
-        header_up X-Kwonyc-Admin verified
+        header_up -X-Kwonyc-Admin
     }
 }
 handle @blogPublic {
@@ -76,10 +80,9 @@ handle @blogPublic {
         header_up -X-Kwonyc-Admin
     }
 }
-EOF
-    chown root:caddy "$fragment"
-    chmod 640 "$fragment"
-fi
+CADDY
+chown root:caddy "$fragment"
+chmod 640 "$fragment"
 if ! grep -Fq 'import /etc/caddy/studio-kwonyc-blog/*.caddy' "$config"; then
     grep -Eq '^studiokwonyc\.com \{$' "$config"
     sed '/^studiokwonyc\.com {$/a\    import /etc/caddy/studio-kwonyc-blog/*.caddy' "$config" > "$backup/candidate"
@@ -95,6 +98,7 @@ After=network.target
 Type=simple
 DynamicUser=yes
 StateDirectory=studio-kwonyc-blog
+LoadCredential=initial-password:/etc/studio-kwonyc-blog/initial-password
 Environment=KWONYC_DB=/var/lib/studio-kwonyc-blog/blog.sqlite3
 Environment=KWONYC_SITE=/srv/studio-kwonyc/current
 WorkingDirectory=/opt/studio-kwonyc-blog/current
@@ -123,6 +127,7 @@ systemctl enable studio-kwonyc-blog.service >/dev/null
 systemctl reload caddy
 curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/blog/ >/dev/null
 code=$(curl -sS -o /dev/null -w '%{http_code}' --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/)
-[ "$code" = 401 ]
+[ "$code" = 303 ]
+curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/login/ >/dev/null
 trap - EXIT HUP INT TERM
 printf 'BLOG_RELEASE=%s\n' "$release"

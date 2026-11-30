@@ -27,3 +27,13 @@ body{margin:0;background:#fff;font-family:Pretendard,system-ui,sans-serif}a{colo
 .admin-meta{margin:.65rem 0}.admin-editor{margin:.75rem 0}
 
 .saved-post-bar{display:flex;gap:.6rem;max-width:440px}.saved-post-bar button{white-space:nowrap}.admin-actions a{font-weight:650}
+.account-shell{max-width:740px}
+.account-form{display:grid;gap:.45rem;max-width:420px;margin:1rem 0}
+.account-form label:not(:first-child){margin-top:.45rem}
+.account-form button,.account-actions button{justify-self:start;background:#17233b;color:white;border:0;border-radius:6px;padding:.65rem 1rem;font:inherit;cursor:pointer}
+.account-form button{margin-top:.65rem}
+.account-actions{display:flex;align-items:center;gap:1.2rem;margin:1rem 0 1.5rem}
+.account-panel{border-top:1px solid #dce1ea;padding:1.2rem 0}
+.account-status{min-height:1.5em}
+.traffic-table{border-collapse:collapse;width:100%;max-width:400px;margin-top:1rem}
+.traffic-table th,.traffic-table td{border-bottom:1px solid #dce1ea;text-align:left;padding:.55rem}
