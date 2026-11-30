@@ -35,6 +35,7 @@ runuser -u caddy -- test -r "$destination/index.html"
 
 cat > "$candidate" <<'CADDY'
 studiokwonyc.com {
+    import /etc/caddy/studio-kwonyc-blog/*.caddy
     root * /srv/studio-kwonyc/current
     file_server
 }

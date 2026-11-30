@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>글쓰기 · Studio KWONYC</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/editor.css"><script defer src="/admin/editor.js"></script></head><body>
+<main class="admin-shell">
+<header class="admin-top"><strong>Studio KWONYC · 관리자</strong><a href="/blog/">← Blog</a></header>
+<h1>글쓰기</h1>
+<p>제목과 카테고리를 정하고 Markdown으로 글을 작성하세요.</p>
+<label for="saved-posts">저장한 글</label><div class="saved-post-bar"><select id="saved-posts"><option value="">새 글</option></select><button type="button" id="open-post">열기</button></div>
+<form id="editor">
+<div class="admin-meta">
+<div><label for="post-title">제목</label><input id="post-title" required placeholder="글 제목" maxlength="140"></div>
+<div><label for="post-category">카테고리</label><select id="post-category"><option value="camp">AI 캠프 회고</option><option value="life">일상</option></select></div>
+</div>
+<div class="admin-meta"><div><label for="post-slug">글 주소</label><input id="post-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" placeholder="ai-camp-week-01"></div><div><label for="post-summary">한 줄 소개</label><input id="post-summary" maxlength="180"></div></div>
+<div class="toolbar" role="group" aria-label="글쓰기 도구">
+<button type="button" id="md-import">.md 불러오기</button><input type="file" id="md-file" accept=".md,.markdown,text/markdown" hidden>
+<button type="button" data-format="heading">소제목</button>
+<button type="button" data-format="quote">인용</button>
+<button type="button" data-format="code">코드</button>
+<button type="button" id="add-image">사진 추가</button><input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+</div><div class="admin-editor">
+<div><label for="post-body">Markdown 본문</label><textarea id="post-body" placeholder="## 이번 주에 배운 것"></textarea></div>
+<section aria-labelledby="preview-label"><p id="preview-label" class="pane-title">미리보기</p><div class="admin-preview"><h2 id="published-title"></h2><p id="published-category"></p><p id="published-summary"></p><div id="published-body"></div></div></section>
+</div>
+<div class="admin-actions"><button type="submit">초안 저장</button><button type="button" id="publish">발행</button><button type="button" id="unpublish" hidden>공개 내리기</button><a id="open-public" hidden>공개 글 보기 ↗</a><span id="draft-status" role="status"></span></div>
+</form>
+</main></body></html>

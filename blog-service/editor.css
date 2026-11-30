@@ -1,0 +1,29 @@
+body{margin:0;background:#fff;font-family:Pretendard,system-ui,sans-serif}a{color:#17233b}
+
+.admin-shell{max-width:1180px;margin:auto;padding:clamp(18px,4vw,54px);color:#17233b}
+.admin-top{display:flex;justify-content:space-between;gap:1rem;align-items:center;border-bottom:1px solid #dce1ea;padding-bottom:1rem}
+.admin-top a{font-weight:600}
+.admin-shell h1{font-size:clamp(2rem,5vw,3.1rem);margin:1.2rem 0 .5rem}
+.admin-shell p{line-height:1.6}
+.admin-meta,.admin-editor{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin:1.4rem 0}
+.admin-editor{grid-template-columns:1fr 1fr}
+.admin-shell label,.admin-shell .pane-title{display:block;font-weight:700;margin-bottom:.45rem}
+.admin-shell input,.admin-shell select,.admin-shell textarea{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #bdc8d9;border-radius:8px;padding:.75rem;background:white;color:inherit;font:inherit}
+.admin-shell textarea{min-height:335px;resize:vertical;font-family:Consolas,monospace;line-height:1.55}
+.admin-preview{border:1px solid #bdc8d9;border-radius:8px;padding:1rem;min-height:335px;overflow-wrap:anywhere;background:#f8fafc}
+.admin-preview h2,.admin-preview h3,.admin-preview h4,.admin-preview ul,.admin-preview pre{margin:.7rem 0}
+.admin-preview pre{background:#17233b;color:white;padding:.75rem;white-space:pre-wrap}
+.admin-preview ul{padding-left:1.5rem;list-style:disc}
+.admin-actions{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.admin-actions button{background:#17233b;color:white;border:0;border-radius:6px;padding:.65rem 1rem;font:inherit;cursor:pointer}
+.admin-actions button:focus-visible,.admin-shell a:focus-visible{outline:2px solid #375681;outline-offset:3px}
+@media(max-width:700px){.admin-meta,.admin-editor{grid-template-columns:1fr}}
+
+.admin-shell .toolbar{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.3rem}
+.admin-shell .toolbar button{font:inherit;font-size:.9rem;color:#17233b;background:#edf1f7;border:1px solid #ccd5e3;padding:.45rem .7rem;border-radius:7px;cursor:pointer}
+.admin-shell [hidden]{display:none!important}
+.admin-shell .pane-title{line-height:normal;margin-top:0}.admin-preview blockquote{border-left:3px solid #7b8db0;margin:.8rem 0;padding:.25rem .8rem;color:#384966}
+.admin-preview img{display:block;max-width:100%;height:auto;margin:.8rem auto}
+.admin-meta{margin:.65rem 0}.admin-editor{margin:.75rem 0}
+
+.saved-post-bar{display:flex;gap:.6rem;max-width:440px}.saved-post-bar button{white-space:nowrap}.admin-actions a{font-weight:650}

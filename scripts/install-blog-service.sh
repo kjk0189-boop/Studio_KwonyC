@@ -1,0 +1,127 @@
+#!/bin/sh
+set -eu
+
+release=$1
+archive_hash=$2
+case "$release" in ''|*[!a-zA-Z0-9-]*) exit 2;; esac
+case "$archive_hash" in ''|*[!a-f0-9]*) exit 2;; esac
+[ "${#archive_hash}" -eq 64 ]
+[ "$(id -u)" -eq 0 ]
+stage=/home/ubuntu/.studio-kwonyc-deploy
+root=/opt/studio-kwonyc-blog
+destination="$root/releases/$release"
+archive="$stage/blog-$release.tar.gz"
+fragment_dir=/etc/caddy/studio-kwonyc-blog
+fragment="$fragment_dir/admin.caddy"
+config=/etc/caddy/Caddyfile
+unit=/etc/systemd/system/studio-kwonyc-blog.service
+backup="$root/backups/$release"
+previous=$(readlink "$root/current" || true)
+
+printf '%s  %s\n' "$archive_hash" "$archive" | sha256sum -c -
+install -d -m 0755 "$destination" "$fragment_dir"
+install -d -m 0700 "$backup"
+cp -p "$config" "$backup/Caddyfile"
+if [ -e "$unit" ]; then cp -p "$unit" "$backup/unit"; fi
+if [ -e "$fragment" ]; then cp -p "$fragment" "$backup/fragment"; fi
+enabled=$(systemctl is-enabled studio-kwonyc-blog.service 2>/dev/null || true)
+restore() {
+    result=$?
+    trap - EXIT HUP INT TERM
+    if [ "$result" -ne 0 ]; then
+        cp -p "$backup/Caddyfile" "$config"
+        if [ -f "$backup/fragment" ]; then cp -p "$backup/fragment" "$fragment"; else rm -f "$fragment"; fi
+        if [ -f "$backup/unit" ]; then cp -p "$backup/unit" "$unit"; else rm -f "$unit"; fi
+        if [ -n "$previous" ]; then
+            ln -s "$previous" "$root/rollback-$release"
+            mv -Tf "$root/rollback-$release" "$root/current"
+        else
+            rm -f "$root/current"
+        fi
+        [ "$enabled" = enabled ] || systemctl disable studio-kwonyc-blog.service >/dev/null 2>&1 || true
+        systemctl daemon-reload
+        if [ -n "$previous" ]; then systemctl restart studio-kwonyc-blog.service || true; else systemctl stop studio-kwonyc-blog.service || true; fi
+        systemctl reload caddy || true
+        echo 'Blog installation failed; configuration restored.' >&2
+    fi
+    exit "$result"
+}
+trap restore EXIT
+trap 'exit 1' HUP INT TERM
+
+tar -xzf "$archive" -C "$destination" --no-same-owner
+test -s "$destination/server.py"
+test -s "$destination/admin.html"
+if [ ! -f "$fragment" ]; then
+    IFS= read -r hash
+    printf '%s\n' "$hash" | grep -Eq '^\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53}$'
+    cat > "$fragment" <<EOF
+@blogAdmin path /admin /admin/*
+@blogPublic path /blog/ /blog/posts/* /blog/media/*
+handle @blogAdmin {
+    basic_auth bcrypt "Studio KWONYC" {
+        kwonyc $hash
+    }
+    @adminRoot path /admin
+    redir @adminRoot /admin/ 308
+    reverse_proxy 127.0.0.1:4191 {
+        header_up -Authorization
+        header_up X-Kwonyc-Admin verified
+    }
+}
+handle @blogPublic {
+    reverse_proxy 127.0.0.1:4191 {
+        header_up -Authorization
+        header_up -X-Kwonyc-Admin
+    }
+}
+EOF
+    chown root:caddy "$fragment"
+    chmod 640 "$fragment"
+fi
+if ! grep -Fq 'import /etc/caddy/studio-kwonyc-blog/*.caddy' "$config"; then
+    grep -Eq '^studiokwonyc\.com \{$' "$config"
+    sed '/^studiokwonyc\.com {$/a\    import /etc/caddy/studio-kwonyc-blog/*.caddy' "$config" > "$backup/candidate"
+    cp "$backup/candidate" "$config"
+fi
+caddy validate --config "$config" --adapter caddyfile >/dev/null
+cat > "$unit" <<'UNIT'
+[Unit]
+Description=Studio KWONYC Blog
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=studio-kwonyc-blog
+Environment=KWONYC_DB=/var/lib/studio-kwonyc-blog/blog.sqlite3
+Environment=KWONYC_SITE=/srv/studio-kwonyc/current
+WorkingDirectory=/opt/studio-kwonyc-blog/current
+ExecStart=/usr/bin/python3 /opt/studio-kwonyc-blog/current/server.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+ln -s "$destination" "$root/current-$release"
+mv -Tf "$root/current-$release" "$root/current"
+systemctl daemon-reload
+systemctl restart studio-kwonyc-blog.service
+attempts=0
+until curl -fsS --max-time 2 http://127.0.0.1:4191/blog/ >/dev/null; do
+    attempts=$((attempts + 1))
+    [ "$attempts" -lt 10 ]
+    sleep 1
+done
+systemctl enable studio-kwonyc-blog.service >/dev/null
+systemctl reload caddy
+curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/blog/ >/dev/null
+code=$(curl -sS -o /dev/null -w '%{http_code}' --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/)
+[ "$code" = 401 ]
+trap - EXIT HUP INT TERM
+printf 'BLOG_RELEASE=%s\n' "$release"
