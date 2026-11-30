@@ -53,7 +53,8 @@ tar -xzf "$archive" -C "$destination" --no-same-owner
 test -s "$destination/server.py"
 test -s "$destination/admin.html"
 if [ ! -f "$fragment" ]; then
-    IFS= read -r hash
+    IFS= read -r hash || { echo "Missing administrator hash." >&2; exit 1; }
+    hash=$(printf %s "$hash" | tr -d '\r')
     printf '%s\n' "$hash" | grep -Eq '^\$2[aby]\$[0-9]{2}\$[A-Za-z0-9./]{53}$'
     cat > "$fragment" <<EOF
 @blogAdmin path /admin /admin/*
