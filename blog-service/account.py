@@ -71,7 +71,7 @@ def cookie(token="", duration=0):
 def log_in(db, raw):
     username = raw.get("username")
     password = raw.get("password")
-    if not isinstance(password, str) or len(password) > 128:
+    if not isinstance(password, str) or not password:
         return 400, {"error": "로그인 정보를 확인해 주세요."}, None
     now = int(time.time())
     db.execute("DELETE FROM login_failures WHERE attempt<?", (now - 600,))
@@ -87,8 +87,8 @@ def log_in(db, raw):
 
 def change_password(db, raw):
     old, new = raw.get("current"), raw.get("new")
-    if not isinstance(old, str) or len(old) > 128 or not isinstance(new, str) or not 14 <= len(new) <= 128 or old == new:
-        return 400, {"error": "새 비밀번호는 현재와 다른 14~128자로 입력해 주세요."}, None
+    if not isinstance(old, str) or not old or not isinstance(new, str) or not new or old == new:
+        return 400, {"error": "현재와 다른 비밀번호를 입력해 주세요."}, None
     encoded = db.execute("SELECT password FROM admin_account WHERE id=1").fetchone()[0]
     if not matches(old, encoded):
         return 400, {"error": "현재 비밀번호가 맞지 않아요."}, None
@@ -108,4 +108,8 @@ def traffic(db):
     for day, total in db.execute("SELECT day,sum(views) FROM blog_views WHERE day>=? GROUP BY day", (next(iter(days)),)):
         if day in days:
             days[day] = total
-    return {"days": days}
+    posts = db.execute(
+        "SELECT path,sum(views) AS total FROM blog_views WHERE day>=? GROUP BY path ORDER BY total DESC, path",
+        (next(iter(days)),),
+    )
+    return {"days": days, "posts": [tuple(row) for row in posts]}

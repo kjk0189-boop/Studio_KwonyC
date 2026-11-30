@@ -24,7 +24,7 @@ const password = document.querySelector('#password-form');
 const logout = document.querySelector('#logout');
 if (login) handle(login, async data => {
   await request('login', data);
-  location.assign('/blog/');
+  location.assign('/admin/');
 });
 if (password) handle(password, async data => {
   if (data.new !== data.confirm) throw Error('새 비밀번호와 확인이 달라요.');
@@ -38,16 +38,3 @@ if (logout) logout.addEventListener('click', async () => {
     location.assign('/blog/');
   } catch (error) { status.textContent = error.message; }
 });
-const traffic = document.querySelector('#traffic');
-if (traffic) request('traffic').then(({days}) => {
-  const nodes = Object.entries(days).map(([date, views]) => {
-    const row = document.createElement('tr');
-    for (const value of [date, Number(views).toLocaleString('ko-KR')]) {
-      const cell = document.createElement('td');
-      cell.textContent = value;
-      row.append(cell);
-    }
-    return row;
-  });
-  traffic.replaceChildren(...nodes);
-}).catch(error => { status.textContent = error.message; });

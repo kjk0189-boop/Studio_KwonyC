@@ -10,16 +10,17 @@ from contextlib import closing
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 import account
+import addresses
+import management
 
 ROOT = Path(__file__).resolve().parent
 SITE = Path(os.environ.get("KWONYC_SITE", ROOT.parent / "site"))
 DB = Path(os.environ.get("KWONYC_DB", ROOT / "blog.sqlite3"))
 ORIGIN = os.environ.get("KWONYC_ORIGIN", "https://studiokwonyc.com")
 CATEGORIES = {"camp": "AI 캠프 회고", "life": "일상"}
-SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 IMAGE = re.compile(r"!\[([^\]]*)\]\((attachment-[a-z0-9-]+)\)")
 MAX_REQUEST = 12 * 1024 * 1024
 
@@ -63,13 +64,11 @@ def validate(raw, publishing=False):
     if not isinstance(raw, dict):
         raise ValueError("원고 정보를 읽을 수 없어요.")
     result = {}
-    for key, maximum in {"slug": 80, "title": 140, "summary": 180, "body": 100_000, "category": 12}.items():
+    for key, maximum in {"title": 140, "summary": 180, "body": 100_000, "category": 12}.items():
         value = raw.get(key, "")
         if not isinstance(value, str) or len(value) > maximum:
             raise ValueError("원고의 입력 길이를 확인해 주세요.")
         result[key] = value.strip()
-    if not SLUG.fullmatch(result["slug"]):
-        raise ValueError("글 주소에는 영문 소문자, 숫자, 하이픈을 사용해 주세요.")
     if result["category"] not in CATEGORIES or not result["title"]:
         raise ValueError("제목과 카테고리를 입력해 주세요.")
     if publishing and not result["body"]:
@@ -146,7 +145,7 @@ def render(body, slug, images):
                 level = len(heading[1]) + 1
                 blocks.append(f"<h{level}>{inline(heading[2])}</h{level}>")
             elif image and image[2] in images:
-                blocks.append(f'<img src="/blog/media/{slug}/{image[2]}" alt="{html.escape(image[1])}" loading="lazy">')
+                blocks.append(f'<img src="/blog/media/{quote(slug)}/{image[2]}" alt="{html.escape(image[1])}" loading="lazy">')
             elif line.startswith(">"):
                 blocks.append(f"<blockquote>{inline(line[1:].strip())}</blockquote>")
         else:
@@ -158,12 +157,36 @@ def render(body, slug, images):
 
 
 def row(post, published):
-    slug, category = post["slug"], post["category"]
+    category = post["category"]
     return (
-        f'<a class="note-row" data-category="{category}" href="/blog/posts/{slug}/">'
+        f'<a class="note-row" data-category="{category}" href="{addresses.public_url(post)}">'
         f'<span class="note-category">{CATEGORIES[category]}</span><h3>{html.escape(post["title"])}</h3>'
         f'<time class="note-date">{published[:10]}</time><span class="note-arrow" aria-hidden="true">↗</span></a>'
     )
+
+
+def get_posts(db):
+    sql = """SELECT drafts.content, posts.content AS public
+             FROM drafts LEFT JOIN posts USING (slug)
+             ORDER BY json_extract(drafts.content, '$.updatedAt') DESC, drafts.rowid DESC"""
+    posts = []
+    for record in db.execute(sql):
+        draft = json.loads(record["content"])
+        public = json.loads(record["public"]) if record["public"] else None
+        posts.append({
+            "slug": draft["slug"], "title": draft["title"], "categoryLabel": CATEGORIES[draft["category"]],
+            "published": bool(public), "url": addresses.public_url(public) if public else None,
+        })
+    return posts
+
+
+def category_links(selected):
+    entries = [("/blog/", "전체")] + [(f"/blog/{address}/", CATEGORIES[key]) for key, address in addresses.CATEGORY_PATHS.items()]
+    links = [
+        f'<a href="{href}"' + (' aria-current="page"' if href == selected else '') + f'>{label}</a>'
+        for href, label in entries
+    ]
+    return '<nav class="blog-category-links" aria-label="글 카테고리">' + "".join(links) + '</nav>'
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -191,18 +214,18 @@ class Handler(BaseHTTPRequestHandler):
         pages = {
             "/admin/login/": ("login.html", "text/html"),
             "/admin/settings/": ("settings.html", "text/html"),
-            "/admin/": ("admin.html", "text/html"),
+            "/admin/write/": ("admin.html", "text/html"),
             "/admin/editor.js": ("editor.js", "text/javascript"),
             "/admin/editor.css": ("editor.css", "text/css"),
             "/admin/account.js": ("account.js", "text/javascript"),
         }
-        if path not in pages:
+        if path not in pages and path not in management.MENU:
             return False
         if path in ("/admin/login/", "/admin/editor.css", "/admin/account.js"):
             return self.serve_admin_file(*pages[path])
         with closing(connect()) as db:
             if not account.authorized(db, self.headers):
-                if path in ("/admin/", "/admin/settings/"):
+                if path in management.MENU:
                     self.send_response(303)
                     self.send_header("Location", "/admin/login/")
                     self.send_header("Cache-Control", "no-store")
@@ -210,6 +233,18 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self.json(401, {"error": "관리자 로그인이 필요해요."})
                 return True
+            if path in ("/admin/", "/admin/posts/", "/admin/traffic/"):
+                filters = parse_qs(urlsplit(self.path).query)
+                status = filters.get("status", ["all"])[0]
+                if status not in ("all", "draft", "published"):
+                    status = "all"
+                page = management.render(path, get_posts(db), account.traffic(db), status)
+                self.respond(200, page, "text/html; charset=utf-8")
+                return True
+        if path in ("/admin/write/", "/admin/settings/"):
+            page = (ROOT / pages[path][0]).read_text(encoding="utf-8")
+            self.respond(200, management.frame(page, path), "text/html; charset=utf-8")
+            return True
         return self.serve_admin_file(*pages[path])
 
     def serve_admin_file(self, filename, mime):
@@ -225,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
-        path = urlsplit(self.path).path
+        path = unquote(urlsplit(self.path).path)
         if self.private_page(path):
             return
         with closing(connect()) as db:
@@ -235,36 +270,42 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/admin/api/traffic":
                 return self.json(200, account.traffic(db))
             if path == "/admin/api/posts":
-                records = db.execute("SELECT drafts.slug, drafts.content, posts.slug IS NOT NULL AS published FROM drafts LEFT JOIN posts USING(slug) ORDER BY drafts.rowid DESC")
-                return self.json(200, [{"slug": item["slug"], "title": json.loads(item["content"])["title"], "published": bool(item["published"])} for item in records])
-            draft = re.fullmatch(r"/admin/api/posts/([a-z0-9-]+)", path)
-            if draft:
-                record = db.execute("SELECT content FROM drafts WHERE slug=?", (draft[1],)).fetchone()
+                return self.json(200, get_posts(db))
+            if path.startswith("/admin/api/posts/"):
+                slug = path.rsplit("/", 1)[-1]
+                record = db.execute("SELECT content FROM drafts WHERE slug=?", (slug,)).fetchone()
                 return self.json(200, json.loads(record["content"])) if record else self.json(404, {"error": "초안을 찾을 수 없어요."})
-            if path == "/blog/":
+            categories = {f"/blog/{address}/": category for category, address in addresses.CATEGORY_PATHS.items()}
+            if path == "/blog/" or path in categories:
                 page = (SITE / "blog/index.html").read_text(encoding="utf-8")
                 self.track(db, path, signed_in)
-                if signed_in:
-                    actions = '<nav class="blog-admin-links" aria-label="블로그 관리"><a href="/admin/">글쓰기</a> <a href="/admin/settings/">개인 설정</a></nav>'
-                    page = page.replace('<h2>Blog<span>.</span></h2></div>', '<h2>Blog<span>.</span></h2>' + actions + '</div>', 1)
-                records = list(db.execute("SELECT content, published FROM posts ORDER BY published DESC"))
-                if records:
+                page = re.sub(r'<div class="blog-filters".*?</div>', lambda _: category_links(path), page, count=1, flags=re.S)
+                selected = categories.get(path)
+                items = [(json.loads(item["content"]), item["published"]) for item in db.execute("SELECT content, published FROM posts ORDER BY published DESC")]
+                items = [(post, published) for post, published in items if not selected or post["category"] == selected]
+                if items:
                     container = '<div class="note-list" id="blog-posts">'
-                    page = page.replace(container, container + "".join(row(json.loads(item["content"]), item["published"]) for item in records), 1)
+                    page = page.replace(container, container + "".join(row(post, published) for post, published in items), 1)
                     page = page.replace('id="blog-empty"', 'id="blog-empty" hidden', 1)
                 return self.respond(200, page, "text/html; charset=utf-8")
-            article = re.fullmatch(r"/blog/posts/([a-z0-9-]+)/", path)
-            media = re.fullmatch(r"/blog/media/([a-z0-9-]+)/(attachment-[a-z0-9-]+)", path)
+            article = re.fullmatch(r"/blog/(posts|ai-camp|life)/([^/]+)/", path)
+            media = re.fullmatch(r"/blog/media/([^/]+)/(attachment-[a-z0-9-]+)", path)
             match = article or media
             if match:
-                record = db.execute("SELECT content, published FROM posts WHERE slug=?", (match[1],)).fetchone()
+                slug = article[2] if article else media[1]
+                record = db.execute("SELECT content, published FROM posts WHERE slug=?", (slug,)).fetchone() if addresses.is_slug(slug) else None
                 if record:
                     post = json.loads(record["content"])
                     if media and media[2] in post["images"]:
                         mime, data = picture(post["images"][media[2]])
                         return self.respond(200, data, mime)
-                    if article:
-                        self.track(db, path, signed_in)
+                    if article and article[1] == "posts" and post.get("permalinkCategory", "posts") != "posts":
+                        self.send_response(308)
+                        self.send_header("Location", addresses.public_url(post))
+                        self.end_headers()
+                        return
+                    if article and (article[1] == "posts" or article[1] == post.get("permalinkCategory")):
+                        self.track(db, addresses.public_url(post), signed_in)
                         title = html.escape(post["title"])
                         template = (SITE / "blog/index.html").read_text(encoding="utf-8")
                         content = (
@@ -310,22 +351,48 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(200, {"ok": True}, account.cookie())
                 if self.path.endswith("/unpublish"):
                     slug = raw.get("slug", "") if isinstance(raw, dict) else ""
-                    if not isinstance(slug, str) or not SLUG.fullmatch(slug):
+                    if not addresses.is_slug(slug):
                         raise ValueError("글 주소를 확인해 주세요.")
+                    published = db.execute("SELECT content FROM posts WHERE slug=?", (slug,)).fetchone()
+                    draft = db.execute("SELECT content FROM drafts WHERE slug=?", (slug,)).fetchone()
+                    if published and draft:
+                        data = json.loads(draft["content"])
+                        data["permalinkCategory"] = json.loads(published["content"]).get("permalinkCategory", "posts")
+                        db.execute("UPDATE drafts SET content=? WHERE slug=?", (json.dumps(data, ensure_ascii=False), slug))
                     db.execute("DELETE FROM posts WHERE slug=?", (slug,))
                     db.commit()
                     return self.json(200, {"slug": slug, "published": False})
                 publishing = self.path.endswith("/publish")
                 data = validate(raw, publishing)
-                slug, serialized = data["slug"], json.dumps(data, ensure_ascii=False)
-                if raw.get("originalSlug") != slug and db.execute("SELECT 1 FROM drafts WHERE slug=?", (slug,)).fetchone():
-                    return self.json(409, {"error": "이미 쓰고 있는 주소예요. 목록에서 해당 글을 열어 주세요."})
+                slug = raw.get("originalSlug")
+                previous = None
+                if slug:
+                    if not addresses.is_slug(slug):
+                        raise ValueError("글 주소를 확인해 주세요.")
+                    previous = db.execute("SELECT content FROM drafts WHERE slug=?", (slug,)).fetchone()
+                    if not previous:
+                        return self.json(404, {"error": "기존 원고를 찾을 수 없어요."})
+                else:
+                    slug = addresses.allocate(db, data["title"])
+                public = db.execute("SELECT content FROM posts WHERE slug=?", (slug,)).fetchone()
+                if public:
+                    prefix = json.loads(public["content"]).get("permalinkCategory", "posts")
+                elif previous:
+                    prefix = json.loads(previous["content"]).get("permalinkCategory")
+                else:
+                    prefix = None
+                if publishing and not prefix:
+                    prefix = addresses.CATEGORY_PATHS[data["category"]]
+                if prefix:
+                    data["permalinkCategory"] = prefix
+                now = datetime.now(timezone.utc).isoformat()
+                data.update(slug=slug, updatedAt=now)
+                serialized = json.dumps(data, ensure_ascii=False)
                 db.execute("INSERT INTO drafts VALUES (?,?) ON CONFLICT(slug) DO UPDATE SET content=excluded.content", (slug, serialized))
                 if publishing:
-                    now = datetime.now(timezone.utc).isoformat()
                     db.execute("INSERT INTO posts VALUES (?,?,?) ON CONFLICT(slug) DO UPDATE SET content=excluded.content", (slug, serialized, now))
-                published = bool(db.execute("SELECT 1 FROM posts WHERE slug=?", (slug,)).fetchone())
-            return self.json(200, {"slug": slug, "published": published, "url": f"/blog/posts/{slug}/" if published else None})
+                url = addresses.public_url(data) if publishing else addresses.public_url(json.loads(public["content"])) if public else None
+            return self.json(200, {"slug": slug, "published": bool(url), "url": url})
         except (ValueError, UnicodeError) as error:
             return self.json(400, {"error": str(error)})
         except sqlite3.Error:

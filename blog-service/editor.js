@@ -9,7 +9,8 @@ const status = document.querySelector('#draft-status');
 const summary = document.querySelector('#post-summary');
 const previewSummary = document.querySelector('#published-summary');
 const images = {};
-const slug = document.querySelector('#post-slug');
+const address = document.querySelector('#post-address');
+const categoryPaths = {camp: 'ai-camp', life: 'life'};
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -69,7 +70,13 @@ function renderMarkdown(markdown) {
   return nodes;
 }
 
+let openedSlug = '';
+let publishedAddress = '';
+
 function refresh() {
+  const expected = title.value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join('-').slice(0, 70).replace(/-+$/, '') || 'post';
+  const path = '/blog/' + categoryPaths[category.value] + '/' + (openedSlug || expected) + '/';
+  address.textContent = publishedAddress ? decodeURI(publishedAddress) : path + ' (예상)';
   previewTitle.textContent = title.value || '제목 미리보기';
   previewCategory.textContent = category.selectedOptions[0].textContent;
   previewSummary.textContent = summary.value;
@@ -130,7 +137,6 @@ imageFile.addEventListener('change', () => {
 });
 
 
-let openedSlug = '';
 const savedPosts = document.querySelector('#saved-posts');
 const publicLink = document.querySelector('#open-public');
 const unpublish = document.querySelector('#unpublish');
@@ -151,6 +157,8 @@ function showPublic(url) {
   publicLink.hidden = !url;
   unpublish.hidden = !url;
   if (url) publicLink.href = url;
+  publishedAddress = url || '';
+  refresh();
 }
 async function loadList() {
   const posts = await request('posts');
@@ -168,13 +176,10 @@ function operate(action) {
     finally { for (const control of controls) control.disabled = false; }
   };
 }
-document.querySelector('#open-post').addEventListener('click', operate(async () => {
-  const selected = savedPosts.value;
-  if (!window.confirm('현재 입력 내용을 선택한 원고로 바꿀까요?')) return;
-  const saved = selected ? await request('posts/' + selected) : {};
+async function openPost(selected, confirmDiscard) {
+  if (confirmDiscard && !window.confirm('현재 입력 내용을 선택한 원고로 바꿀까요?')) return;
+  const saved = selected ? await request('posts/' + encodeURIComponent(selected)) : {};
   openedSlug = selected;
-  slug.value = openedSlug;
-  slug.readOnly = Boolean(openedSlug);
   title.value = saved.title || '';
   summary.value = saved.summary || '';
   category.value = saved.category || 'camp';
@@ -182,20 +187,19 @@ document.querySelector('#open-post').addEventListener('click', operate(async () 
   for (const name of Object.keys(images)) delete images[name];
   Object.assign(images, saved.images || {});
   const posts = await loadList();
-  showPublic(posts.some(post => post.slug === openedSlug && post.published) ? '/blog/posts/' + openedSlug + '/' : null);
+  showPublic(posts.find(post => post.slug === openedSlug)?.url || null);
   status.textContent = openedSlug ? '저장한 원고를 열었어요.' : '새 글을 작성할 수 있어요.';
   refresh();
-}));
+}
+document.querySelector('#open-post').addEventListener('click', operate(() => openPost(savedPosts.value, true)));
 async function save(action) {
   if (!form.reportValidity()) return;
   const usedImages = Object.fromEntries(Object.entries(images).filter(([key]) => body.value.includes('](' + key + ')')));
   const result = await request(action, {
-    originalSlug: openedSlug, slug: slug.value, title: title.value, summary: summary.value,
+    originalSlug: openedSlug, title: title.value, summary: summary.value,
     category: category.value, body: body.value, images: usedImages,
   });
   openedSlug = result.slug;
-  slug.value = openedSlug;
-  slug.readOnly = true;
   showPublic(result.url);
   status.textContent = action === 'publish' ? 'Blog에 발행했어요.' : '초안을 서버에 저장했어요.';
   await loadList();
@@ -214,5 +218,6 @@ unpublish.addEventListener('click', operate(async () => {
   status.textContent = '공개 글을 내렸어요.';
   await loadList();
 }));
-loadList().catch(error => { status.textContent = error.message; });
+const editPost = new URLSearchParams(location.search).get('post');
+operate(() => editPost ? openPost(editPost, false) : loadList())();
 refresh();

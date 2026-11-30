@@ -65,7 +65,7 @@ if [ ! -f "$secret" ]; then
 fi
 cat > "$fragment" <<'CADDY'
 @blogAdmin path /admin /admin/*
-@blogPublic path /blog/ /blog/posts/* /blog/media/*
+@blogPublic path /blog/*
 handle @blogAdmin {
     @adminRoot path /admin
     redir @adminRoot /admin/ 308

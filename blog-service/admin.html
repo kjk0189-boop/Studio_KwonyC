@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>글쓰기 · Studio KWONYC</title><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/admin/editor.css"><script defer src="/admin/editor.js"></script></head><body>
 <main class="admin-shell">
-<header class="admin-top"><strong>Studio KWONYC · 관리자</strong><div><a href="/admin/settings/">개인 설정</a> · <a href="/blog/">← Blog</a></div></header>
+<header class="admin-top"><strong>Studio KWONYC · 관리자</strong><div><a href="/admin/posts/">← 글 관리</a></div></header>
 <h1>글쓰기</h1>
 <p>제목과 카테고리를 정하고 Markdown으로 글을 작성하세요.</p>
 <label for="saved-posts">저장한 글</label><div class="saved-post-bar"><select id="saved-posts"><option value="">새 글</option></select><button type="button" id="open-post">열기</button></div>
@@ -9,7 +9,8 @@
 <div><label for="post-title">제목</label><input id="post-title" required placeholder="글 제목" maxlength="140"></div>
 <div><label for="post-category">카테고리</label><select id="post-category"><option value="camp">AI 캠프 회고</option><option value="life">일상</option></select></div>
 </div>
-<div class="admin-meta"><div><label for="post-slug">글 주소</label><input id="post-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" placeholder="ai-camp-week-01"></div><div><label for="post-summary">한 줄 소개</label><input id="post-summary" maxlength="180"></div></div>
+<div class="admin-meta"><div><label for="post-summary">한 줄 소개</label><input id="post-summary" maxlength="180"></div></div>
+<p class="post-address">공개 주소 <output id="post-address">카테고리와 제목에서 자동으로 생성돼요.</output></p>
 <div class="toolbar" role="group" aria-label="글쓰기 도구">
 <button type="button" id="md-import">.md 불러오기</button><input type="file" id="md-file" accept=".md,.markdown,text/markdown" hidden>
 <button type="button" data-format="heading">소제목</button>
