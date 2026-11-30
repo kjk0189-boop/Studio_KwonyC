@@ -12,62 +12,32 @@ const images = {};
 const address = document.querySelector('#post-address');
 const categoryPaths = {camp: 'ai-camp', life: 'life'};
 
-function element(tag, text) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  return node;
-}
+const previewStatus = document.querySelector('#preview-status');
+let previewTimer;
+let previewRevision = 0;
 
-function renderMarkdown(markdown) {
-  const nodes = [];
-  let code = null;
-  let list = null;
-  for (const line of markdown.split(/\r?\n/)) {
-    if (line.trimStart().startsWith('```')) {
-      if (code === null) code = [];
-      else {
-        nodes.push(element('pre', code.join('\n')));
-        code = null;
-      }
-      list = null;
-      continue;
-    }
-    if (code !== null) {
-      code.push(line);
-      continue;
-    }
-    const bullet = line.match(/^\s*[-*]\s+(.+)$/);
-    if (bullet) {
-      if (!list) {
-        list = document.createElement('ul');
-        nodes.push(list);
-      }
-      list.append(element('li', bullet[1]));
-      continue;
-    }
-    list = null;
-    const image = line.match(/^!\[([^\]]*)\]\(([^ )]+)\)$/);
-    if (image) {
-      const source = images[image[2]] || null;
-      if (source) {
-        const picture = document.createElement('img');
-        picture.src = source;
-        picture.alt = image[1];
-        nodes.push(picture);
-      } else nodes.push(element('p', '첨부할 이미지: ' + image[1]));
-      continue;
-    }
-    const quote = line.match(/^>\s?(.*)$/);
-    if (quote) {
-      nodes.push(element('blockquote', quote[1]));
-      continue;
-    }
-    const heading = line.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) nodes.push(element('h' + (heading[1].length + 1), heading[2]));
-    else if (line.trim()) nodes.push(element('p', line));
+function schedulePreview() {
+  const revision = ++previewRevision;
+  clearTimeout(previewTimer);
+  if (!body.value.trim()) {
+    previewBody.textContent = '본문을 작성하면 여기에 표시됩니다.';
+    previewStatus.textContent = '';
+    return;
   }
-  if (code !== null) nodes.push(element('pre', code.join('\n')));
-  return nodes;
+  previewTimer = setTimeout(async () => {
+    try {
+      const result = await request('preview', {body: body.value, images: Object.keys(images)});
+      if (revision !== previewRevision) return;
+      // The server escapes raw HTML and renders both preview and public articles.
+      previewBody.innerHTML = result.html;
+      for (const image of previewBody.querySelectorAll('img[data-attachment]')) {
+        image.src = images[image.dataset.attachment];
+      }
+      previewStatus.textContent = '';
+    } catch (error) {
+      if (revision === previewRevision) previewStatus.textContent = error.message;
+    }
+  }, 350);
 }
 
 let openedSlug = '';
@@ -80,7 +50,7 @@ function refresh() {
   previewTitle.textContent = title.value || '제목 미리보기';
   previewCategory.textContent = category.selectedOptions[0].textContent;
   previewSummary.textContent = summary.value;
-  previewBody.replaceChildren(...renderMarkdown(body.value || '본문을 작성하면 여기에 표시됩니다.'));
+  schedulePreview();
 }
 
 form.addEventListener('input', refresh);

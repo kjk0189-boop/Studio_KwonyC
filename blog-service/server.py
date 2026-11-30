@@ -89,70 +89,114 @@ def validate(raw, publishing=False):
 
 
 def inline(text):
-    parts = re.split(r"(\x60[^\x60]+\x60|\*\*[^*]+\*\*|\[[^\]]+\]\(https?://[^\s)]+\))", text)
-    result = []
-    for part in parts:
-        link = re.fullmatch(r"\[([^\]]+)\]\((https?://[^\s)]+)\)", part)
-        if link:
-            label, url = link.groups()
-            result.append(f'<a href="{html.escape(url)}" rel="noopener noreferrer">{html.escape(label)}</a>')
-        elif len(part) > 2 and part.startswith("**") and part.endswith("**"):
-            result.append(f"<strong>{html.escape(part[2:-2])}</strong>")
-        elif len(part) > 2 and part.startswith(chr(96)) and part.endswith(chr(96)):
-            result.append(f"<code>{html.escape(part[1:-1])}</code>")
-        else:
-            result.append(html.escape(part))
-    return "".join(result)
+    tokens = re.compile(
+        r"\\[!" + '"' + r"#$%&'()*+,\-./:;<=>?@\[\]\\^_\x60{|}~]"
+        r"|(\x60+)(?!\x60)(.+?)(?<!\x60)\1(?!\x60)"
+        r"|\[([^\]]+)\]\((https?://[^\s)]+)\)"
+        r"|\*\*(?=\S)(.+?)(?<=\S)\*\*"
+        r"|(?<!\*)\*(?=\S)([^*]+?)(?<=\S)\*(?!\*)"
+    )
+    parts, start = [], 0
+    for match in tokens.finditer(text):
+        parts.append(html.escape(text[start:match.start()]))
+        token = match[0]
+        if token.startswith("\\"):
+            parts.append(html.escape(token[1:]))
+        elif match[1]:
+            code = match[2]
+            if code.startswith(" ") and code.endswith(" ") and code.strip():
+                code = code[1:-1]
+            parts.append(f"<code>{html.escape(code)}</code>")
+        elif match[3]:
+            parts.append(f'<a href="{html.escape(match[4])}" rel="noopener noreferrer">{html.escape(match[3])}</a>')
+        elif match[5]:
+            parts.append(f"<strong>{html.escape(match[5])}</strong>")
+        elif match[6]:
+            parts.append(f"<em>{html.escape(match[6])}</em>")
+        start = match.end()
+    parts.append(html.escape(text[start:]))
+    return "".join(parts)
 
 
-def render(body, slug, images):
-    blocks, paragraph, bullets = [], [], []
-    code = None
+def render(body, slug, images, preview=False):
+    blocks, paragraph, items = [], [], []
+    list_tag, list_start, fence = None, None, None
+    code = []
 
     def flush():
+        nonlocal list_tag
         if paragraph:
             blocks.append("<p>" + inline(" ".join(paragraph)) + "</p>")
             paragraph.clear()
-        if bullets:
-            blocks.append("<ul>" + "".join(f"<li>{inline(item)}</li>" for item in bullets) + "</ul>")
-            bullets.clear()
+        if items:
+            start = f' start="{list_start}"' if list_tag == "ol" and list_start != 1 else ""
+            blocks.append(f"<{list_tag}{start}>" + "".join(f"<li>{inline(item)}</li>" for item in items) + f"</{list_tag}>")
+            items.clear()
+            list_tag = None
+
+    def code_block():
+        blocks.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
+        code.clear()
 
     for line in body.splitlines():
-        if line.strip().startswith(chr(96) * 3):
-            flush()
-            if code is None:
-                code = []
+        if fence:
+            if re.fullmatch(r" {0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*", line):
+                code_block()
+                fence = None
             else:
-                blocks.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
-                code = None
+                code.append(line)
             continue
-        if code is not None:
-            code.append(line)
-            continue
-        bullet = re.match(r"^\s*[-*]\s+(.+)", line)
-        if bullet:
-            if paragraph:
-                flush()
-            bullets.append(bullet[1])
-            continue
-        if bullets:
+        opening = re.match(r"^ {0,3}(\x60{3,}|~{3,})(.*)$", line)
+        if opening:
             flush()
-        heading = re.match(r"^(#{1,5})\s+(.+)", line)
-        image = IMAGE.fullmatch(line.strip())
-        if heading or image or line.startswith(">") or not line.strip():
+            fence = opening[1]
+            continue
+        setext = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
+        if setext and paragraph:
+            blocks.append("<h2>" + inline(" ".join(paragraph)) + "</h2>")
+            paragraph.clear()
+            continue
+        if re.fullmatch(r" {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})", line):
+            flush()
+            blocks.append("<hr>")
+            continue
+        bullet = re.match(r"^ {0,3}(?:([-*+])|([0-9]{1,9})[.)])[ \t]+(.+)$", line)
+        if bullet:
+            tag = "ol" if bullet[2] else "ul"
+            if paragraph or (list_tag and list_tag != tag):
+                flush()
+            if not list_tag:
+                list_tag = tag
+                list_start = int(bullet[2]) if bullet[2] else None
+            items.append(bullet[3])
+            continue
+        if items:
+            flush()
+        heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.*)$", line)
+        image = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", line.strip())
+        quote_line = re.match(r"^ {0,3}>[ \t]?(.*)$", line)
+        if heading or image or quote_line or not line.strip():
             flush()
             if heading:
-                level = len(heading[1]) + 1
-                blocks.append(f"<h{level}>{inline(heading[2])}</h{level}>")
-            elif image and image[2] in images:
-                blocks.append(f'<img src="/blog/media/{quote(slug)}/{image[2]}" alt="{html.escape(image[1])}" loading="lazy">')
-            elif line.startswith(">"):
-                blocks.append(f"<blockquote>{inline(line[1:].strip())}</blockquote>")
+                level = max(2, len(heading[1]))
+                label = re.sub(r"[ \t]+#+[ \t]*$", "", heading[2])
+                blocks.append(f"<h{level}>{inline(label)}</h{level}>")
+            elif image:
+                alt, key = image.groups()
+                if key not in images:
+                    if preview:
+                        blocks.append(f"<p>첨부할 이미지: {html.escape(alt)}</p>")
+                elif preview:
+                    blocks.append(f'<img data-attachment="{html.escape(key)}" alt="{html.escape(alt)}">')
+                else:
+                    blocks.append(f'<img src="/blog/media/{quote(slug)}/{key}" alt="{html.escape(alt)}" loading="lazy">')
+            elif quote_line:
+                blocks.append(f"<blockquote>{inline(quote_line[1])}</blockquote>")
         else:
             paragraph.append(line)
     flush()
-    if code is not None:
-        blocks.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
+    if fence:
+        code_block()
     return "\n".join(blocks)
 
 
@@ -320,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.respond(404, "Not found")
 
     def do_POST(self):
-        actions = ("/admin/api/save", "/admin/api/publish", "/admin/api/unpublish", "/admin/api/login", "/admin/api/logout", "/admin/api/password")
+        actions = ("/admin/api/save", "/admin/api/publish", "/admin/api/unpublish", "/admin/api/preview", "/admin/api/login", "/admin/api/logout", "/admin/api/password")
         if self.path not in actions:
             return self.respond(404, "Not found")
         if self.headers.get("X-Editor-Request") != "1" or self.headers.get("Origin") != ORIGIN or self.headers.get_content_type() != "application/json":
@@ -333,6 +377,16 @@ class Handler(BaseHTTPRequestHandler):
             raw = json.loads(self.rfile.read(size))
             if not isinstance(raw, dict):
                 raise ValueError("요청 데이터를 확인해 주세요.")
+            if self.path.endswith("/preview"):
+                with closing(connect()) as db:
+                    if not account.authorized(db, self.headers):
+                        return self.json(401, {"error": "관리자 로그인이 필요해요."})
+                body, images = raw.get("body"), raw.get("images", [])
+                if not isinstance(body, str) or len(body) > 100_000 or not isinstance(images, list) or len(images) > 8 or any(
+                    not isinstance(key, str) or not re.fullmatch(r"attachment-[a-z0-9-]+", key) for key in images
+                ):
+                    raise ValueError("미리보기 원고나 첨부 사진을 확인해 주세요.")
+                return self.json(200, {"html": render(body, "", images, preview=True)})
             with closing(connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
                 if self.path.endswith("/login"):

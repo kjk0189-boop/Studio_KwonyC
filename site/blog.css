@@ -24,3 +24,6 @@ main > :first-child { animation: page-enter .22s ease-out both; }
 .blog-category-links { display:flex; flex-wrap:wrap; gap:.65rem; margin-bottom:1.5rem; }
 .blog-category-links a { text-decoration:none; padding:.5rem .9rem; border:1px solid #bec7d6; border-radius:999px; }
 .blog-category-links a[aria-current="page"] { background:#17233b; color:#fff; border-color:#17233b; }
+.blog-article :is(p,li,h2,h3,h4,h5,h6,blockquote) code { background:#edf1f8; padding:.12em .28em; border-radius:4px; }
+.blog-article hr { border:0; border-top:1px solid #bcc9dc; margin:1.5rem 0; }
+.blog-article :is(h3,h4,h5,h6) { margin:1.15rem 0 .45rem; font-weight:700; }

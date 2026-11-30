@@ -73,3 +73,7 @@ body{margin:0;background:#fff;font-family:Pretendard,system-ui,sans-serif}a{colo
  .admin-navigation nav a,.admin-public{padding:.45rem .55rem}
  .admin-metrics,.traffic-grid{grid-template-columns:1fr}
 }
+.admin-preview :is(p,li,h2,h3,h4,h5,h6,blockquote) code{background:#e9eff8;padding:.12em .28em;border-radius:4px;font-family:Consolas,monospace}
+.admin-preview hr{border:0;border-top:1px solid #bcc9dc;margin:1.2rem 0}
+.admin-preview ol{padding-left:1.5rem}
+.admin-preview h4,.admin-preview h5,.admin-preview h6{font-weight:700;margin:.8rem 0 .4rem}
