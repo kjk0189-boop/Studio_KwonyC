@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="/fonts.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/design.css">
-  <link rel="stylesheet" href="/coding/practice.css?v=20261203">
+  <link rel="stylesheet" href="/coding/practice.css?v=20261203-practice">
   <script src="/app.js" defer></script>
-  <script src="/coding/practice.js?v=20261203" defer></script>
+  <script src="/coding/practice.js?v=20261203-practice" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 바로가기</a>
@@ -59,7 +59,7 @@
         </section>
         <div data-practice-preview hidden>
           <div class="backbar"><button class="control" type="button" data-back-index>← 코딩 목록으로</button></div>
-          <section id="kw-refined" data-theme="light" hidden aria-label="기준 점수 선별하기 풀이">
+          <section id="kw-refined" data-theme="light" aria-labelledby="coding-practice-title">
 <header>
   <strong class="brand">STUDIO KWONYC<small>.</small></strong><small>Python 연습장</small>
   <details class="preferences">
@@ -78,54 +78,50 @@
   </details>
 </header>
 <div class="title">
-  <h2>기준 점수 선별하기<span>.</span></h2>
-  <div class="meta"><span>리스트</span><span aria-label="난이도 3">3</span><span>코드 입력</span></div>
+  <h2 id="coding-practice-title" data-practice-title></h2>
+  <div class="meta"><span data-practice-topic></span><span data-practice-level></span><span data-practice-kind></span></div>
 </div>
 <div class="workspace" aria-label="문제 풀이">
   <section class="problem" aria-label="문제 설명과 조건">
-    <div class="section"><h3>문제 설명</h3><p>점수 목록에서 기준 이상인 점수만 골라 리스트로 반환하세요.</p></div>
-    <div class="section"><h3>필수 조건</h3><p>기준과 같은 점수도 포함하고, 입력 순서를 유지하세요. 정렬 함수는 사용할 수 없어요.</p></div>
-    <div class="section"><h3>입출력 예</h3><div class="example">
+    <div class="section"><h3>문제 설명</h3><p data-practice-summary></p></div>
+    <div class="section"><h3>풀이 조건</h3><p data-practice-requirements></p></div>
+    <div class="section"><h3 data-practice-example-title>입출력 예</h3><div class="example" data-score-example hidden>
       <section class="example-box"><h4>입력</h4><dl>
         <div class="sample-line"><dt>점수 목록</dt><dd><samp>[79, 81, 80]</samp></dd></div>
         <div class="sample-line"><dt>기준 점수</dt><dd><samp>80</samp></dd></div>
       </dl></section>
       <section class="example-box output"><h4>기대 출력</h4><samp>[81, 80]</samp></section>
+    </div>
+    <div class="example" data-general-example>
+      <section class="example-box"><h4 data-example-label>예시</h4><samp data-example-source></samp></section>
+      <section class="example-box output" data-example-output-box hidden><h4>기대 출력</h4><samp data-example-output></samp></section>
     </div></div>
-    <div class="section"><h3>채점 기준</h3><p>일반 60점 · 경계값 25점 · 코드 정리 15점 · 필수 조건 위반 시 최대 60점</p><small>현재 배점은 기능 테스트와 코드 정리 기준이에요.</small></div>
+    <div class="section"><h3>채점 기준</h3><p data-practice-scoring></p></div>
   </section>
   <div class="workspace-divider" aria-hidden="true"></div>
-  <section class="work" aria-label="코드 작성과 테스트">
-    <div class="field">
+  <form class="work" data-practice-form aria-label="답안 작성과 제출">
+    <fieldset class="answer-choices" data-choice-panel hidden>
+      <legend>답안 선택</legend>
+      <div data-choice-options></div>
+    </fieldset>
+    <label class="field" data-blank-panel hidden><strong class="panel-title">빈칸에 넣을 답</strong><input name="answer" data-blank spellcheck="false" autocapitalize="off" autocomplete="off" required disabled></label>
+    <div class="field" data-code-panel hidden>
       <label class="code-label" for="kw-refined-code"><strong class="panel-title">코드 작성</strong><small>Python 3</small></label>
       <div class="code-surface">
         <pre data-highlight aria-hidden="true"></pre>
-        <textarea id="kw-refined-code" data-code aria-describedby="kw-refined-demo" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off">def solution(scores, cutoff):
-    return [score for score in scores if score > cutoff]</textarea>
+        <textarea id="kw-refined-code" name="answer" data-code aria-describedby="kw-refined-demo" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" required disabled></textarea>
       </div>
-      <small id="kw-refined-demo">예제 코드의 &gt;와 &gt;= 조건을 바꿔 결과를 비교할 수 있어요.</small>
+      <small id="kw-refined-demo" data-code-hint></small>
     </div>
-    <div class="fields"><label><small>테스트 점수 목록</small><input data-scores value="[79, 81, 80]"></label><label><small>기준 점수</small><input data-cutoff type="number" step="1" value="80"></label></div>
-    <div class="actions"><button type="button" data-retry hidden>다시 풀기</button><button type="button" data-run>예제 실행</button><button class="primary" type="button" data-submit>제출하고 채점하기</button></div>
+    <div class="fields" data-sample-tools hidden><label><small>테스트 점수 목록</small><input data-scores value="[79, 81, 80]"></label><label><small>기준 점수</small><input data-cutoff type="number" step="1" value="80"></label></div>
+    <div class="actions"><button type="button" data-retry hidden>다시 풀기</button><button type="button" data-run hidden>예제 실행</button><button class="primary" type="submit" data-submit>제출하고 채점하기</button></div>
     <div class="results" aria-live="polite">
-      <h3 data-result-title>실행 결과</h3><p data-result>예제나 직접 입력한 값으로 코드를 실행해 보세요.</p>
+      <h3 data-result-title>채점 결과</h3><p data-result></p>
       <div data-grade hidden><strong data-score></strong><div class="scores" data-detail></div></div>
     </div>
-  </section>
+  </form>
 </div>
 </section>
-          <section class="other-practice" data-other-practice hidden aria-labelledby="kw-other-title">
-            <h2 id="kw-other-title" data-other-title></h2>
-            <p data-other-summary></p>
-            <p class="detail-sample" data-other-sample></p>
-            <p class="secondary" data-other-scoring></p>
-            <form data-other-form>
-              <div data-answer-fields></div>
-              <div><button class="control action-primary" type="submit">시범 채점하고 기록하기</button></div>
-            </form>
-            <p class="secondary" data-other-result aria-live="polite"></p>
-            <p class="secondary" data-other-parts hidden></p>
-          </section>
         </div>
         <dialog class="problem-detail" data-problem-detail aria-labelledby="coding-detail-title">
           <h3 data-problem-title id="coding-detail-title"></h3>

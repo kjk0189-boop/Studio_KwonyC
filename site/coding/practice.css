@@ -63,12 +63,6 @@
  #kw-coding > .coding-home .detail-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
  #kw-coding > .coding-home .action-primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:660}
  #kw-coding > .coding-home .detail-sample{padding:9px 11px;background:var(--soft);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
- #kw-coding > .coding-home .other-practice{padding:20px clamp(16px,4.4vw,44px) 32px;display:grid;gap:10px}
- #kw-coding > .coding-home .other-practice h2{color:var(--ink);font-size:25px}
- #kw-coding > .coding-home .other-practice form{display:grid;gap:9px}
- #kw-coding > .coding-home .other-practice label{display:block}
- #kw-coding > .coding-home .other-practice :is(input:not([type="radio"]),textarea){width:100%;font:inherit;color:var(--text);padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
- #kw-coding > .coding-home .other-practice textarea{min-height:110px;font-family:Consolas,monospace}
  #kw-coding > .coding-home .backbar{padding:10px clamp(16px,4.4vw,44px);border-bottom:1px solid var(--line)}
 #kw-coding :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @container kw-index (max-width:620px){ #kw-coding > .coding-home .index-surface{min-height:0} #kw-coding > .coding-home .topic-shell{grid-template-columns:minmax(0,1fr);gap:12px} #kw-coding > .coding-home .topic-tabs{display:flex;flex-wrap:wrap;gap:4px} #kw-coding > .coding-home .topic-tabs h3{width:100%;margin-bottom:4px} #kw-coding > .coding-home .topic-button{width:auto} #kw-coding > .coding-home .tracks{grid-template-columns:minmax(0,1fr)}}
@@ -118,6 +112,12 @@
 #kw-coding #kw-refined .problem,#kw-coding #kw-refined .work{display:grid;align-content:start;min-width:0}
 #kw-coding #kw-refined .problem{gap:20px}
 #kw-coding #kw-refined .work{gap:14px}
+#kw-coding #kw-refined .answer-choices{min-width:0;margin:0;padding:0;border:0}
+#kw-coding #kw-refined .answer-choices legend{padding:0;margin-bottom:8px;color:var(--ink);font-weight:730}
+#kw-coding #kw-refined .answer-choices [data-choice-options]{display:grid;gap:7px}
+#kw-coding #kw-refined .answer-choices label{display:flex;align-items:baseline;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;overflow-wrap:anywhere}
+#kw-coding #kw-refined .answer-choices label:has(:checked){border-color:var(--accent);background:var(--wash)}
+#kw-coding #kw-refined .answer-choices input{width:auto;flex:none;margin:0;accent-color:var(--accent)}
 #kw-coding #kw-refined .section{display:grid;gap:5px;border-bottom:1px solid var(--line);padding-bottom:15px}
 #kw-coding #kw-refined .section:last-child{border-bottom:0;padding-bottom:0}
 #kw-coding #kw-refined .section p{word-break:keep-all;overflow-wrap:anywhere}
@@ -174,7 +174,6 @@
 #kw-coding > .coding-home .coding-intro-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #kw-coding > .coding-home .account-actions{display:flex;gap:5px;flex-wrap:wrap}
 #kw-coding > .coding-home .index-surface{padding-inline:0}
-#kw-coding > .coding-home .other-practice p{white-space:pre-wrap}
 #kw-coding [data-record-form]{display:grid;gap:8px;margin-top:12px}
 #kw-coding [data-record-form] label{display:grid;gap:4px}
 #kw-coding button:disabled{opacity:.55}

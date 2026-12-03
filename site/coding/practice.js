@@ -5,8 +5,7 @@
   const practice = get('[data-practice-preview]');
   const details = get('[data-problem-detail]');
   const records = get('[data-record-dialog]');
-  const otherPractice = get('[data-other-practice]');
-  const samplePractice = get('#kw-refined');
+  const practiceShell = get('#kw-refined');
   const topicSearch = get('[data-topic-search]');
   const level = get('[data-topic-level]');
   const kind = get('[data-topic-kind]');
@@ -25,6 +24,7 @@
   let current = null;
   let trigger = null;
   let pending = null;
+  let practiceRevision = 0;
   let page = 0;
   let sortField = '';
   let direction = 1;
@@ -128,14 +128,45 @@
     details.showModal();
   }
 
-  function renderOther(problem) {
-    get('[data-other-title]').textContent = problem.title;
-    get('[data-other-summary]').textContent = problem.summary;
-    get('[data-other-sample]').textContent = problem.sample;
-    get('[data-other-scoring]').textContent = rubric(problem);
-    get('[data-other-result]').textContent = '';
-    get('[data-other-parts]').hidden = true;
-    const fields = get('[data-answer-fields]');
+  function renderExamples(problem) {
+    get('[data-score-example]').hidden = !problem.preview;
+    get('[data-general-example]').hidden = problem.preview;
+    get('[data-practice-example-title]').textContent = problem.choices ? '문제 예시' : '입출력 예';
+    if (problem.preview) return;
+    const lines = problem.sample.trim().split('\n').filter(Boolean);
+    const pairs = lines.map(line => line.split(' → '));
+    const hasPairs = pairs.length > 0 && pairs.every(parts => parts.length === 2 && parts[0] && parts[1]);
+    get('[data-example-label]').textContent = hasPairs ? '입력' : '예시';
+    get('[data-example-source]').textContent = hasPairs ? pairs.map(parts => parts[0]).join('\n') : problem.sample;
+    get('[data-example-output-box]').hidden = !hasPairs;
+    get('[data-example-output]').textContent = hasPairs ? pairs.map(parts => parts[1]).join('\n') : '';
+  }
+
+  function renderPractice(problem) {
+    practiceRevision += 1;
+    get('[data-practice-title]').replaceChildren(document.createTextNode(problem.title), element('span', '', '.'));
+    get('[data-practice-topic]').textContent = problem.topic;
+    const difficulty = get('[data-practice-level]');
+    difficulty.textContent = problem.level;
+    difficulty.setAttribute('aria-label','난이도 ' + problem.level);
+    get('[data-practice-kind]').textContent = problem.kind;
+    get('[data-practice-summary]').textContent = problem.summary;
+    get('[data-practice-requirements]').textContent = problem.requirements;
+    get('[data-practice-scoring]').textContent = rubric(problem);
+    renderExamples(problem);
+    get('[data-choice-panel]').hidden = !problem.choices;
+    const blank = get('[data-blank]');
+    blank.disabled = problem.kind !== '빈칸 채우기';
+    blank.value = '';
+    get('[data-blank-panel]').hidden = blank.disabled;
+    code.disabled = !problem.starter;
+    code.value = problem.starter || '';
+    get('[data-code-panel]').hidden = code.disabled;
+    get('[data-code-hint]').textContent = problem.preview ? '예제 코드의 >와 >= 조건을 바꿔 결과를 비교할 수 있어요.' :
+      '이 버전에서는 등록된 풀이 형태로 시범 채점할 수 있어요.';
+    get('[data-sample-tools]').hidden = !problem.preview;
+    get('[data-run]').hidden = !problem.preview;
+    const fields = get('[data-choice-options]');
     fields.replaceChildren();
     if (problem.choices) {
       for (const choice of problem.choices) {
@@ -148,16 +179,13 @@
         label.append(radio,' ' + choice);
         fields.append(label);
       }
-    } else {
-      const label = element('label',null,'답안');
-      const field = element(problem.starter ? 'textarea' : 'input');
-      field.name = 'answer';
-      field.required = true;
-      field.value = problem.starter || '';
-      field.spellcheck = false;
-      label.append(field);
-      fields.append(label);
     }
+    gradeBox.hidden = true;
+    retry.hidden = true;
+    title.textContent = problem.preview ? '실행 결과' : '채점 결과';
+    resultText.textContent = problem.preview ? '예제나 직접 입력한 값으로 코드를 실행해 보세요.' :
+      '답안을 제출하면 채점 결과를 확인할 수 있어요.';
+    repaint();
   }
 
   async function api(action, payload) {
@@ -242,8 +270,8 @@
   const resultText = get('[data-result]');
   const retry = get('[data-retry]');
   const title = get('[data-result-title]');
-  const syntax = /#[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:def|return|for|if|else|in|not|True|False|None)\b|\b\d+(?:\.\d+)?\b|[+\-*/<>=!]+|[A-Za-z_]\w*(?=\s*\()/g;
-  const keywords = new Set('def return for if else in not True False None'.split(' '));
+  const syntax = /#[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:def|class|import|from|as|return|for|while|if|elif|else|in|not|and|or|is|try|except|with|pass|raise|True|False|None)\b|\b\d+(?:\.\d+)?\b|[+\-*/<>=!]+|[A-Za-z_]\w*(?=\s*\()/g;
+  const keywords = new Set('def class import from as return for while if elif else in not and or is try except with pass raise True False None'.split(' '));
 
   function repaint() {
     let last = 0;
@@ -276,16 +304,7 @@
     details.close();
     index.hidden = true;
     practice.hidden = false;
-    samplePractice.hidden = !current.preview;
-    otherPractice.hidden = Boolean(current.preview);
-    if (current.preview) {
-      code.value = current.starter;
-      gradeBox.hidden = true;
-      retry.hidden = true;
-      title.textContent = '실행 결과';
-      resultText.textContent = '예제나 직접 입력한 값으로 코드를 실행해 보세요.';
-      repaint();
-    } else renderOther(current);
+    renderPractice(current);
     back.focus();
   });
   get('[data-close-detail]').addEventListener('click',() => details.close());
@@ -295,28 +314,24 @@
     render();
     (list.querySelector('[data-problem-id="' + trigger.dataset.problemId + '"]') || topicSearch).focus();
   });
-  get('[data-other-form]').addEventListener('submit',event => {
+  get('[data-practice-form]').addEventListener('submit',event => {
     event.preventDefault();
+    const revision = practiceRevision;
     submitAnswer(current,String(new FormData(event.target).get('answer') || ''),(grade,error) => {
-      get('[data-other-result]').textContent = grade ? formatGrade(grade) : error;
-      const parts = get('[data-other-parts]');
-      parts.hidden = !grade?.parts.length;
-      if (grade) parts.textContent = grade.parts.map(part => part.label + ' ' + part.earned + '/' + part.max + '점').join(' · ');
+      if (practice.hidden || revision !== practiceRevision) return;
+      title.textContent = '시범 채점 결과';
+      resultText.textContent = grade ? formatGrade(grade) : error;
+      gradeBox.hidden = !grade;
+      if (!grade) return;
+      score.textContent = grade.score + ' / 100점';
+      get('[data-detail]').replaceChildren(...grade.parts.map(part => {
+        const cell = element('div','score-item',part.label);
+        cell.append(element('strong',null,part.earned + ' / ' + part.max + '점'));
+        return cell;
+      }));
+      retry.hidden = false;
     });
   });
-  get('[data-submit]').addEventListener('click',() => submitAnswer(current,code.value,(grade,error) => {
-    title.textContent = '시범 채점 결과';
-    resultText.textContent = grade ? formatGrade(grade) : error;
-    gradeBox.hidden = !grade;
-    if (!grade) return;
-    score.textContent = grade.score + ' / 100점';
-    get('[data-detail]').replaceChildren(...grade.parts.map(part => {
-      const cell = element('div','score-item',part.label);
-      cell.append(element('strong',null,part.earned + ' / ' + part.max + '점'));
-      return cell;
-    }));
-    retry.hidden = false;
-  }));
   get('[data-run]').addEventListener('click', () => {
     title.textContent = '실행 결과';
     gradeBox.hidden = true;
@@ -336,24 +351,20 @@
     }
   });
   retry.addEventListener('click',() => {
-    code.value = current.starter;
-    gradeBox.hidden = true;
-    retry.hidden = true;
-    title.textContent = '실행 결과';
+    renderPractice(current);
     resultText.textContent = '새 풀이를 시작했어요.';
-    repaint();
-    code.focus();
+    (current.choices ? get('[data-choice-options] input') : code.disabled ? get('[data-blank]') : code).focus();
   });
   code.addEventListener('input',repaint);
   code.addEventListener('scroll',alignHighlight);
   get('.code-surface').classList.add('enhanced');
 
-  const themes = [...samplePractice.querySelectorAll('input[name="kw-refined-theme"]')];
+  const themes = [...practiceShell.querySelectorAll('input[name="kw-refined-theme"]')];
   const font = get('[data-font-size]');
   function preferences(save) {
     const theme = themes.find(radio => radio.checked).value;
-    samplePractice.dataset.theme = theme;
-    samplePractice.style.setProperty('--body-size',font.value + 'px');
+    practiceShell.dataset.theme = theme;
+    practiceShell.style.setProperty('--body-size',font.value + 'px');
     get('[data-font-value]').textContent = font.value + 'px';
     font.setAttribute('aria-valuetext',font.value + '픽셀');
     if (save) try { localStorage.setItem('kwonyc-editor',JSON.stringify({theme,size:font.value})); } catch {}
@@ -401,7 +412,7 @@
   async function initialize() {
     const message = get('[data-page-message]');
     try {
-      const response = await fetch('/coding/problems.json?v=20261203');
+      const response = await fetch('/coding/problems.json?v=20261203-practice');
       if (!response.ok) throw new Error();
       data = await response.json();
       renderTopics();
