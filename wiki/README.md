@@ -21,7 +21,7 @@
 9. [작업 일지](work-log.md) · [다음 작업 인계](handoff-homepage.md)
 
 - [Blog 원고와 관리자 글쓰기](blog-editor.md) — 공통 Markdown, 파일 불러오기, 이미지와 발행 방향
-- [코딩 연습 공개 체험](coding.md) — 주제별 문제, 시범 채점, 기록과 배포
+- [코딩 연습 관리자 미리보기](coding.md) — 주제별 문제, 시범 채점, 기록과 배포
 
 ## 현재 다음 행동
 

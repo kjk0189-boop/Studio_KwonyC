@@ -56,6 +56,7 @@ trap 'exit 1' HUP INT TERM
 tar -xzf "$archive" -C "$destination" --no-same-owner
 test -s "$destination/server.py"
 test -s "$destination/admin.html"
+test -s "$destination/practice/index.html"
 if [ ! -f "$secret" ]; then
     IFS= read -r initial || { echo "Missing initial password hash." >&2; exit 1; }
     initial=$(printf %s "$initial" | tr -d '\r')
@@ -66,8 +67,9 @@ fi
 cat > "$fragment" <<'CADDY'
 @blogAdmin path /admin /admin/*
 @blogPublic path /blog/*
-@codingApi path /coding/api/*
-handle @codingApi {
+@coding path /coding /coding/*
+handle @coding {
+    header X-Robots-Tag "noindex"
     reverse_proxy 127.0.0.1:4191 {
         header_up -Authorization
         header_up X-Kwonyc-Coding-IP {http.request.remote.host}
@@ -136,8 +138,13 @@ curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/blog
 code=$(curl -sS -o /dev/null -w '%{http_code}' --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/)
 [ "$code" = 303 ]
 curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/login/ >/dev/null
-if [ -f "$destination/coding-bank.json" ]; then
-    curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/coding/api/session | grep -Fq '"user": null'
-fi
+for path in /coding /coding/ /coding/index.html; do
+    result=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --resolve studiokwonyc.com:443:127.0.0.1 "https://studiokwonyc.com$path")
+    [ "$result" = '303 https://studiokwonyc.com/admin/login/' ]
+done
+for path in /coding/problems.json /coding/api/session; do
+    code=$(curl -sS -o /dev/null -w '%{http_code}' --resolve studiokwonyc.com:443:127.0.0.1 "https://studiokwonyc.com$path")
+    [ "$code" = 401 ]
+done
 trap - EXIT HUP INT TERM
 printf 'BLOG_RELEASE=%s\n' "$release"

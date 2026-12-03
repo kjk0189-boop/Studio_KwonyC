@@ -1,6 +1,6 @@
-# 코딩 연습 공개 체험
+# 코딩 연습 관리자 미리보기
 
-상단 메뉴에서 [코딩](https://studiokwonyc.com/coding/)을 선택한다. Python 일곱 주제의 문제 140개를 제목, 난이도, 유형으로 좁히고 풀이 상태를 확인할 수 있다. 문제를 선택하면 상세 설명과 배점이 열리고, 문제 풀기 버튼으로 연습을 시작한다.
+[Studio KWONYC 관리자](https://studiokwonyc.com/admin/)에 로그인하고 관리자 메뉴에서 **코딩 연습**을 선택한다. Python 일곱 주제의 문제 140개를 제목, 난이도, 유형으로 좁히고 풀이 상태를 확인할 수 있다. 문제를 선택하면 상세 설명과 배점이 열리고, 문제 풀기 버튼으로 연습을 시작한다.
 
 ## 풀이 화면과 난이도
 
@@ -16,7 +16,7 @@
 
 ## 파일과 배포
 
-- 공개 사이트의 `site/coding/problems.json`에는 문제 설명, 공개 예시, 시작 코드와 보기가 있다.
-- 시범 채점 데이터 `coding-bank.json`은 서버 배포 아카이브에만 넣는다. 공개 사이트 디렉터리나 공개 저장소에 포함하지 않는다. 필드 구성은 `blog-service/coding.py`가 읽는 `policy`와 `problems`를 따른다.
-- `scripts/install-blog-service.sh`로 API를 활성화하고 `scripts/deploy-site.ps1`로 정적 사이트를 적용한다. 활성화 전 이전 정적 릴리스와 Blog 서비스 릴리스를 기록하고, 적용 뒤 `/coding/`, `/coding/api/session`, `/blog/`, `/admin/`을 확인한다.
+- `blog-service/practice/`의 HTML·CSS·JS·문제 파일은 Blog 서비스가 관리자 세션 확인 후 제공한다. 비로그인 페이지 요청은 관리자 로그인으로 이동하고, 문제 파일 및 코딩 API 요청은 401을 반환한다.
+- 시범 채점 데이터 `coding-bank.json`은 서버 배포 아카이브에만 넣는다. 필드 구성은 `blog-service/coding.py`가 읽는 `policy`와 `problems`를 따른다.
+- `scripts/install-blog-service.sh`로 보호된 코딩 경로를 적용한 뒤 `scripts/deploy-site.ps1`로 공개 메뉴를 배포한다. 활성화 전 이전 정적·서비스 릴리스를 기록한다. 적용 뒤 비로그인 페이지·문제 파일·API 접근과 로그인 후 관리자 메뉴에서 풀이 진입을 확인한다.
 - 코딩 기록은 서비스 상태 디렉터리의 별도 SQLite 파일에 보관한다. UI나 서비스 코드 릴리스를 되돌릴 때 이 파일을 정적 파일과 함께 되돌릴 필요는 없다.

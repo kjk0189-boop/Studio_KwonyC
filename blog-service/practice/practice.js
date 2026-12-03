@@ -194,7 +194,8 @@
     };
     const response = await fetch('/coding/api/' + action, request);
     const body = await response.json();
-    if (!response.ok) throw Object.assign(new Error(body.error || '다시 시도해 주세요.'),{status:response.status});
+    if (body.code === 'admin_required') location.assign('/admin/login/');
+    if (!response.ok) throw Object.assign(new Error(body.error || '다시 시도해 주세요.'),{status:response.status,code:body.code});
     return body;
   }
 
@@ -224,7 +225,7 @@
       progress = result.progress;
       display(result.grade);
     } catch (error) {
-      if (error.status === 401) {
+      if (error.status === 401 && error.code !== 'admin_required') {
         setSession({});
         pending = { problem, answer, display };
         openRecord();
@@ -412,7 +413,11 @@
   async function initialize() {
     const message = get('[data-page-message]');
     try {
-      const response = await fetch('/coding/problems.json?v=20261203-practice');
+      const response = await fetch('/coding/problems.json?v=20261203-admin');
+      if (response.status === 401) {
+        location.assign('/admin/login/');
+        return;
+      }
       if (!response.ok) throw new Error();
       data = await response.json();
       renderTopics();

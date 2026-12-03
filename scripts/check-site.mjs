@@ -11,13 +11,16 @@ const js = await readFile(resolve(root,'site/app.js'),'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
 assert.equal(ids.length,new Set(ids).size,'IDs must be unique');
 let resourceCount = 0;
-for (const page of ['index.html','work/index.html','about/index.html','notes/index.html','blog/index.html','coding/index.html']) {
-  const pageHtml = await readFile(resolve(root,'site',page),'utf8');
+const publicPages = ['site/index.html','site/work/index.html','site/about/index.html','site/notes/index.html','site/blog/index.html'];
+for (const page of [...publicPages, 'blog-service/practice/index.html']) {
+  const pageHtml = await readFile(resolve(root,page),'utf8');
+  if (publicPages.includes(page)) assert.doesNotMatch(pageHtml, /href="\/coding(?:\/|")/, page);
   const resources = [...pageHtml.matchAll(/(?:src|href)="([^"#]+)"/g)]
     .map(match => match[1]).filter(url => url.startsWith('/') && !url.startsWith('//'));
   for (const resource of resources) {
     const url = resource.split("?", 1)[0];
-    await access(resolve(root,'site','.' + url + (url.endsWith('/') ? 'index.html' : '')));
+    const asset = url.startsWith('/coding/') ? 'blog-service/practice/' + url.slice('/coding/'.length) : 'site' + url;
+    await access(resolve(root,asset + (url.endsWith('/') ? 'index.html' : '')));
     resourceCount++;
   }
   assert.equal((pageHtml.match(/aria-current="page"/g) || []).length, 2);

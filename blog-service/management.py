@@ -19,7 +19,7 @@ def nav(path):
     )
     return (
         '<aside class="admin-navigation"><a class="admin-wordmark" href="/admin/">Studio KWONYC'
-        '<span>관리자</span></a><nav aria-label="관리자 메뉴">' + links +
+        '<span>관리자</span></a><nav aria-label="관리자 메뉴">' + links + '<a href="/coding/">코딩 연습</a>' +
         '</nav><a class="admin-public" href="/blog/">공개 Blog ↗</a></aside>'
     )
 

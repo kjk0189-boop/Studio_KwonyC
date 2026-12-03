@@ -24,6 +24,12 @@ ORIGIN = os.environ.get("KWONYC_ORIGIN", "https://studiokwonyc.com")
 CATEGORIES = {"camp": "SK 네트웍스 Family AI 캠프 39기", "life": "일상"}
 IMAGE = re.compile(r"!\[([^\]]*)\]\((attachment-[a-z0-9-]+)\)")
 MAX_REQUEST = 12 * 1024 * 1024
+PRACTICE_PAGES = ("/coding", "/coding/", "/coding/index.html")
+PRACTICE_ASSETS = {
+    "/coding/practice.css": ("practice/practice.css", "text/css"),
+    "/coding/practice.js": ("practice/practice.js", "text/javascript"),
+    "/coding/problems.json": ("practice/problems.json", "application/json"),
+}
 
 
 def connect():
@@ -256,6 +262,32 @@ class Handler(BaseHTTPRequestHandler):
     def json(self, status, content, cookie=None):
         self.respond(status, json.dumps(content, ensure_ascii=False), "application/json; charset=utf-8", cookie)
 
+    def redirect_to_login(self):
+        self.send_response(303)
+        self.send_header("Location", "/admin/login/")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def private_coding(self, method, path):
+        if path != "/coding" and not path.startswith("/coding/"):
+            return False
+        opens_page = method == "GET" and path in PRACTICE_PAGES
+        with closing(connect()) as db:
+            if not account.authorized(db, self.headers):
+                if opens_page:
+                    self.redirect_to_login()
+                else:
+                    self.json(401, {"code": "admin_required", "error": "관리자 로그인이 필요해요."})
+                return True
+        if coding.handle(self, method, path, DB, ORIGIN):
+            return True
+        if opens_page:
+            return self.serve_admin_file("practice/index.html", "text/html")
+        if method == "GET" and path in PRACTICE_ASSETS:
+            return self.serve_admin_file(*PRACTICE_ASSETS[path])
+        self.respond(404, "Not found")
+        return True
+
     def private_page(self, path):
         pages = {
             "/admin/login/": ("login.html", "text/html"),
@@ -272,10 +304,7 @@ class Handler(BaseHTTPRequestHandler):
         with closing(connect()) as db:
             if not account.authorized(db, self.headers):
                 if path in management.MENU:
-                    self.send_response(303)
-                    self.send_header("Location", "/admin/login/")
-                    self.send_header("Cache-Control", "no-store")
-                    self.end_headers()
+                    self.redirect_to_login()
                 else:
                     self.json(401, {"error": "관리자 로그인이 필요해요."})
                 return True
@@ -307,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = unquote(urlsplit(self.path).path)
-        if coding.handle(self, "GET", path, DB, ORIGIN):
+        if self.private_coding("GET", path):
             return
         if self.private_page(path):
             return
@@ -369,7 +398,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.respond(404, "Not found")
 
     def do_POST(self):
-        if coding.handle(self, "POST", self.path, DB, ORIGIN):
+        if self.private_coding("POST", unquote(urlsplit(self.path).path)):
             return
         actions = ("/admin/api/save", "/admin/api/publish", "/admin/api/unpublish", "/admin/api/preview", "/admin/api/login", "/admin/api/logout", "/admin/api/password")
         if self.path not in actions:
