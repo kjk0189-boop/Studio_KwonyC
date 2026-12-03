@@ -125,6 +125,12 @@ body, button, code, .mini-board span, .small-cross {
   .about-mark { gap: 34px; }
 }
 
+@media (min-width: 761px) and (max-width: 1050px) {
+  .desktop-nav { gap: clamp(12px, 2vw, 22px); }
+  .nav-link span { display: none; }
+  .github-link { margin-left: 6px; padding-left: 14px; }
+}
+
 @media (max-width: 760px) {
   .desk-game-image { height: 132px; margin: 10px 0 14px; }
   .hero h1 { font-size: clamp(28px, 7.3vw, 49px); }

@@ -66,6 +66,13 @@ fi
 cat > "$fragment" <<'CADDY'
 @blogAdmin path /admin /admin/*
 @blogPublic path /blog/*
+@codingApi path /coding/api/*
+handle @codingApi {
+    reverse_proxy 127.0.0.1:4191 {
+        header_up -Authorization
+        header_up X-Kwonyc-Coding-IP {http.request.remote.host}
+    }
+}
 handle @blogAdmin {
     @adminRoot path /admin
     redir @adminRoot /admin/ 308
@@ -129,5 +136,8 @@ curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/blog
 code=$(curl -sS -o /dev/null -w '%{http_code}' --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/)
 [ "$code" = 303 ]
 curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/login/ >/dev/null
+if [ -f "$destination/coding-bank.json" ]; then
+    curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/coding/api/session | grep -Fq '"user": null'
+fi
 trap - EXIT HUP INT TERM
 printf 'BLOG_RELEASE=%s\n' "$release"

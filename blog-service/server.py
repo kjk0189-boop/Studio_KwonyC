@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 import account
 import addresses
+import coding
 import management
 
 ROOT = Path(__file__).resolve().parent
@@ -306,6 +307,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = unquote(urlsplit(self.path).path)
+        if coding.handle(self, "GET", path, DB, ORIGIN):
+            return
         if self.private_page(path):
             return
         with closing(connect()) as db:
@@ -366,6 +369,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.respond(404, "Not found")
 
     def do_POST(self):
+        if coding.handle(self, "POST", self.path, DB, ORIGIN):
+            return
         actions = ("/admin/api/save", "/admin/api/publish", "/admin/api/unpublish", "/admin/api/preview", "/admin/api/login", "/admin/api/logout", "/admin/api/password")
         if self.path not in actions:
             return self.respond(404, "Not found")
@@ -457,4 +462,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     initialize()
+    coding.initialize(DB)
     ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("KWONYC_PORT", "4191"))), Handler).serve_forever()

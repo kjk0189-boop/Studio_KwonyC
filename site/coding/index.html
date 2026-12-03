@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Studio KWONYC에서 주제별 Python 문제를 고르고 풀어보세요.">
+  <title>코딩 · Studio KWONYC</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/design.css">
+  <link rel="stylesheet" href="/coding/practice.css?v=20261203">
+  <script src="/app.js" defer></script>
+  <script src="/coding/practice.js?v=20261203" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Studio KWONYC 홈">
+      <img src="/assets/studio-kwonyc-navy.svg" alt="Studio KWONYC" width="1428" height="388">
+    </a>
+    <nav class="desktop-nav" aria-label="주요 메뉴"><a class="nav-link" href="/">홈<span>README</span></a><a class="nav-link " href="/work/">작업<span>PROJECTS</span></a><a class="nav-link " href="/about/">소개<span>ABOUT</span></a><a class="nav-link " href="/notes/">기록<span>NOTES</span></a><a class="nav-link " href="/blog/">Blog<span>글 모아보기</span></a><a class="nav-link active" href="/coding/" aria-current="page">코딩<span>연습하기</span></a></nav>
+    <a class="github-link" href="https://github.com/kjk0189-boop" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기"><span></span><span></span></button>
+    <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden><a class="" href="/">홈</a><a class="" href="/work/">작업</a><a class="" href="/about/">소개</a><a class="" href="/notes/">기록</a><a class="" href="/blog/">Blog</a><a class="active" href="/coding/" aria-current="page">코딩</a></nav>
+  </header>
+  <main id="main" class="page-section">
+    <div id="kw-coding">
+      <div class="coding-home">
+        <section class="index-surface" data-coding-index>
+          <div class="intro">
+            <div class="coding-intro-title">
+              <h1>코딩<span class="dot">.</span></h1>
+              <div class="account-actions">
+                <button class="control" type="button" data-open-record>내 기록</button>
+                <button class="control" type="button" data-close-record hidden>기록 닫기</button>
+              </div>
+            </div>
+            <p>Python 연습 문제를 골라 풀어보세요.</p>
+            <p class="secondary">공개 체험 · 객관식과 빈칸은 등록 답안으로 채점하고, 코드 문제는 준비된 풀이 형태로 체험할 수 있어요.</p>
+          </div>
+          <p data-page-message role="status">문제를 불러오는 중이에요.</p>
+          <div class="topic-shell"><div class="topic-tabs" data-topics aria-label="주제별 문제"><h3>학습 주제</h3></div><section>
+  <h3 class="group-title" data-topic-title></h3>
+  <div class="topic-controls">
+    <label>문제·주제 검색<input class="control" data-topic-search type="search" placeholder="예: 리스트 점수" autocomplete="off"></label>
+    <label>난이도<select class="control" data-topic-level><option value="">전체 난이도</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <label>유형<select class="control" data-topic-kind><option value="">전체 유형</option><option>객관식</option><option>빈칸 채우기</option><option>디버깅</option><option>코드 입력</option></select></label>
+  </div>
+  <div class="line-list">
+    <div class="list-head" data-topic-sort><button class="column-sort" type="button" data-sort-field="title" aria-label="문제 오름차순으로 정렬">문제 <span data-sort-icon aria-hidden="true">↕</span></button><button class="column-sort" type="button" data-sort-field="level" aria-label="난이도 오름차순으로 정렬">난이도 <span data-sort-icon aria-hidden="true">↕</span></button><button class="column-sort" type="button" data-sort-field="kind" aria-label="유형 오름차순으로 정렬">유형 <span data-sort-icon aria-hidden="true">↕</span></button><button class="column-sort" type="button" data-sort-field="status" aria-label="풀이 상태 오름차순으로 정렬">풀이 상태 <span data-sort-icon aria-hidden="true">↕</span></button></div>
+    <div data-topic-results aria-live="polite"></div>
+  </div>
+  <div class="pager" data-topic-pager>
+    <span class="count" data-page-count></span>
+    <div class="page-actions"><button class="control" type="button" data-page-step="-1" aria-label="이전 문제 목록">이전</button><button class="control" type="button" data-page-step="1" aria-label="다음 문제 목록">다음</button></div>
+  </div>
+</section></div>
+        </section>
+        <div data-practice-preview hidden>
+          <div class="backbar"><button class="control" type="button" data-back-index>← 코딩 목록으로</button></div>
+          <section id="kw-refined" data-theme="light" hidden aria-label="기준 점수 선별하기 풀이">
+<header>
+  <strong class="brand">STUDIO KWONYC<small>.</small></strong><small>Python 연습장</small>
+  <details class="preferences">
+    <summary aria-label="화면 설정"><i data-lucide="settings" aria-hidden="true"></i></summary>
+    <div class="preferences-panel">
+      <h3>화면 설정</h3>
+      <fieldset class="theme-options">
+        <legend>테마</legend>
+        <div class="theme-cards">
+          <label class="theme-choice"><input type="radio" name="kw-refined-theme" value="light" checked><span class="theme-card"><span class="theme-swatch light" aria-hidden="true"></span>라이트</span></label>
+          <label class="theme-choice"><input type="radio" name="kw-refined-theme" value="dark"><span class="theme-card"><span class="theme-swatch dark" aria-hidden="true"></span>다크</span></label>
+        </div>
+      </fieldset>
+      <label><span class="scale-label"><span>글자 크기</span><output for="kw-refined-font" data-font-value>15px</output></span><input id="kw-refined-font" data-font-size type="range" min="13" max="22" value="15" step="1"></label>
+    </div>
+  </details>
+</header>
+<div class="title">
+  <h2>기준 점수 선별하기<span>.</span></h2>
+  <div class="meta"><span>리스트</span><span aria-label="난이도 3">3</span><span>코드 입력</span></div>
+</div>
+<div class="workspace" aria-label="문제 풀이">
+  <section class="problem" aria-label="문제 설명과 조건">
+    <div class="section"><h3>문제 설명</h3><p>점수 목록에서 기준 이상인 점수만 골라 리스트로 반환하세요.</p></div>
+    <div class="section"><h3>필수 조건</h3><p>기준과 같은 점수도 포함하고, 입력 순서를 유지하세요. 정렬 함수는 사용할 수 없어요.</p></div>
+    <div class="section"><h3>입출력 예</h3><div class="example">
+      <section class="example-box"><h4>입력</h4><dl>
+        <div class="sample-line"><dt>점수 목록</dt><dd><samp>[79, 81, 80]</samp></dd></div>
+        <div class="sample-line"><dt>기준 점수</dt><dd><samp>80</samp></dd></div>
+      </dl></section>
+      <section class="example-box output"><h4>기대 출력</h4><samp>[81, 80]</samp></section>
+    </div></div>
+    <div class="section"><h3>채점 기준</h3><p>일반 60점 · 경계값 25점 · 코드 정리 15점 · 필수 조건 위반 시 최대 60점</p><small>현재 배점은 기능 테스트와 코드 정리 기준이에요.</small></div>
+  </section>
+  <div class="workspace-divider" aria-hidden="true"></div>
+  <section class="work" aria-label="코드 작성과 테스트">
+    <div class="field">
+      <label class="code-label" for="kw-refined-code"><strong class="panel-title">코드 작성</strong><small>Python 3</small></label>
+      <div class="code-surface">
+        <pre data-highlight aria-hidden="true"></pre>
+        <textarea id="kw-refined-code" data-code aria-describedby="kw-refined-demo" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off">def solution(scores, cutoff):
+    return [score for score in scores if score > cutoff]</textarea>
+      </div>
+      <small id="kw-refined-demo">예제 코드의 &gt;와 &gt;= 조건을 바꿔 결과를 비교할 수 있어요.</small>
+    </div>
+    <div class="fields"><label><small>테스트 점수 목록</small><input data-scores value="[79, 81, 80]"></label><label><small>기준 점수</small><input data-cutoff type="number" step="1" value="80"></label></div>
+    <div class="actions"><button type="button" data-retry hidden>다시 풀기</button><button type="button" data-run>예제 실행</button><button class="primary" type="button" data-submit>제출하고 채점하기</button></div>
+    <div class="results" aria-live="polite">
+      <h3 data-result-title>실행 결과</h3><p data-result>예제나 직접 입력한 값으로 코드를 실행해 보세요.</p>
+      <div data-grade hidden><strong data-score></strong><div class="scores" data-detail></div></div>
+    </div>
+  </section>
+</div>
+</section>
+          <section class="other-practice" data-other-practice hidden aria-labelledby="kw-other-title">
+            <h2 id="kw-other-title" data-other-title></h2>
+            <p data-other-summary></p>
+            <p class="detail-sample" data-other-sample></p>
+            <p class="secondary" data-other-scoring></p>
+            <form data-other-form>
+              <div data-answer-fields></div>
+              <div><button class="control action-primary" type="submit">시범 채점하고 기록하기</button></div>
+            </form>
+            <p class="secondary" data-other-result aria-live="polite"></p>
+            <p class="secondary" data-other-parts hidden></p>
+          </section>
+        </div>
+        <dialog class="problem-detail" data-problem-detail aria-labelledby="coding-detail-title">
+          <h3 data-problem-title id="coding-detail-title"></h3>
+          <p class="secondary" data-problem-meta></p>
+          <p data-problem-summary></p>
+          <dl class="problem-facts">
+            <div><dt>학습 주제</dt><dd data-problem-skills></dd></div>
+            <div><dt>난이도</dt><dd data-problem-difficulty></dd></div>
+            <div><dt>풀이 조건</dt><dd data-problem-requirements></dd></div>
+            <div><dt>배점</dt><dd data-problem-scoring></dd></div>
+          </dl>
+          <p class="detail-sample" data-problem-sample></p>
+          <p class="secondary" data-problem-history hidden></p>
+          <div class="detail-actions">
+            <button class="control" type="button" data-close-detail>닫기</button>
+            <button class="control action-primary" type="button" data-start-problem>문제 풀기</button>
+          </div>
+        </dialog>
+        <dialog class="problem-detail" data-record-dialog aria-labelledby="coding-record-title">
+          <h3 id="coding-record-title">풀이 기록 열기</h3>
+          <p>같은 ID와 비밀번호로 다음에도 풀이 기록을 볼 수 있어요. 다른 서비스의 비밀번호는 재사용하지 마세요.</p>
+          <p class="secondary">채점 결과와 제출 시각을 저장하고, 남용 대응을 위해 제출 IP는 최근 30일 기준으로 관리해요.</p>
+          <form data-record-form>
+            <label>기록 ID <input class="control" name="id" minlength="3" maxlength="32" autocomplete="username" required></label>
+            <label>비밀번호 <input class="control" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+            <small>비밀번호는 8자 이상이에요.</small>
+            <p class="secondary" data-record-result role="status"></p>
+            <div class="detail-actions">
+              <button class="control" type="button" data-record-cancel>닫기</button>
+              <button class="control" type="submit" name="mode" value="create">새 기록 만들기</button>
+              <button class="control action-primary" type="submit" name="mode" value="resume">기존 기록 열기</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="footer-top"><p>Creative Idea</p><a href="https://github.com/kjk0189-boop" target="_blank" rel="noopener noreferrer">LET'S KEEP MAKING <span aria-hidden="true">↗</span></a></div><div class="footer-bottom"><a href="/" aria-label="Studio KWONYC 맨 위로"><img src="/assets/studio-kwonyc-white.svg" alt="Studio KWONYC" width="1428" height="388" loading="lazy"></a><span>© 2026 STUDIO KWONYC</span><a href="/">BACK TO TOP ↑</a></div></footer>
+</body>
+</html>

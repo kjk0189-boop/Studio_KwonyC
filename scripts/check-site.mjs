@@ -11,7 +11,7 @@ const js = await readFile(resolve(root,'site/app.js'),'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
 assert.equal(ids.length,new Set(ids).size,'IDs must be unique');
 let resourceCount = 0;
-for (const page of ['index.html','work/index.html','about/index.html','notes/index.html','blog/index.html']) {
+for (const page of ['index.html','work/index.html','about/index.html','notes/index.html','blog/index.html','coding/index.html']) {
   const pageHtml = await readFile(resolve(root,'site',page),'utf8');
   const resources = [...pageHtml.matchAll(/(?:src|href)="([^"#]+)"/g)]
     .map(match => match[1]).filter(url => url.startsWith('/') && !url.startsWith('//'));
