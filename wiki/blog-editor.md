@@ -75,3 +75,8 @@ Markdown과 실시간 미리보기에 소제목·인용·코드·사진 버튼�
 
 - 글쓰기의 **코드** 버튼을 누르면 Python 코드 블록이 들어간다. Markdown의 여는 줄에 `python` 또는 `sql`을 적으면 입력창, 미리보기, 공개 글에서 키워드·문자열·주석·숫자·함수를 색으로 구분한다. `py`, `python3`, `mysql`, `sqlite` 표기도 지원한다. 언어를 지정하지 않은 블록과 `text` 출력은 일반 코드로 표시한다.
 - 캠프 카테고리의 표준 제목 `[SK 네트웍스 Family AI 캠프] 39기 N주차 회고`는 `/blog/ai-camp/SKN39_N/`을 사용한다. 목록과 관리 페이지에 짧은 주소를 표시하고 기존 제목형 링크는 HTTP 308로 연결한다. [39기 2주차 회고](https://studiokwonyc.com/blog/ai-camp/SKN39_2/)
+
+## Markdown 표
+
+- 열 이름 아래에 하이픈으로 된 구분 행을 쓰고, 각 행의 열을 `|`로 나눈다. 구분 행의 `:---`, `:---:`, `---:`로 열을 왼쪽, 가운데, 오른쪽 정렬할 수 있다. 셀 안의 파이프는 `\|`로 쓴다. [GitHub Flavored Markdown 표 문법](https://github.github.com/gfm/#tables-extension)
+- 표는 관리자 미리보기와 공개 글에 표시된다. 좁은 화면에서 넓은 표는 표 안에서 가로로 스크롤할 수 있다. 이 기능은 기존 발행 글에도 자동으로 적용된다. [39기 2주차 회고](https://studiokwonyc.com/blog/ai-camp/SKN39_2/)
