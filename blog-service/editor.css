@@ -7,6 +7,7 @@ body{margin:0;background:#fff;font-family:Pretendard,system-ui,sans-serif}a{colo
 .admin-shell p{line-height:1.6}
 .admin-meta,.admin-editor{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin:1.4rem 0}
 .admin-editor{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-editor>*{min-width:0}
 .admin-shell label,.admin-shell .pane-title{display:block;font-weight:700;margin-bottom:.45rem}
 .admin-shell input,.admin-shell select,.admin-shell textarea{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #bdc8d9;border-radius:8px;padding:.75rem;background:white;color:inherit;font:inherit}
 .admin-shell textarea{min-height:335px;resize:vertical;font-family:Consolas,monospace;line-height:1.55}

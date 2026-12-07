@@ -16,6 +16,7 @@ import account
 import addresses
 import coding
 import management
+from markdown_table import PipeTable
 
 ROOT = Path(__file__).resolve().parent
 SITE = Path(os.environ.get("KWONYC_SITE", ROOT.parent / "site"))
@@ -130,9 +131,10 @@ def render(body, slug, images, preview=False):
     list_tag, list_start, fence = None, None, None
     code_language = ""
     code = []
+    table = None
 
     def flush():
-        nonlocal list_tag
+        nonlocal list_tag, table
         if paragraph:
             blocks.append("<p>" + inline(" ".join(paragraph)) + "</p>")
             paragraph.clear()
@@ -141,6 +143,9 @@ def render(body, slug, images, preview=False):
             blocks.append(f"<{list_tag}{start}>" + "".join(f"<li>{inline(item)}</li>" for item in items) + f"</{list_tag}>")
             items.clear()
             list_tag = None
+        if table is not None:
+            blocks.append(table.render(inline))
+            table = None
 
     def code_block():
         language = f' data-language="{code_language}"' if code_language else ""
@@ -167,6 +172,13 @@ def render(body, slug, images, preview=False):
             blocks.append("<h2>" + inline(" ".join(paragraph)) + "</h2>")
             paragraph.clear()
             continue
+        if paragraph:
+            candidate = PipeTable.open(paragraph[-1], line)
+            if candidate is not None:
+                paragraph.pop()
+                flush()
+                table = candidate
+                continue
         if re.fullmatch(r" {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})", line):
             flush()
             blocks.append("<hr>")
@@ -174,7 +186,7 @@ def render(body, slug, images, preview=False):
         bullet = re.match(r"^ {0,3}(?:([-*+])|([0-9]{1,9})[.)])[ \t]+(.+)$", line)
         if bullet:
             tag = "ol" if bullet[2] else "ul"
-            if paragraph or (list_tag and list_tag != tag):
+            if paragraph or table is not None or (list_tag and list_tag != tag):
                 flush()
             if not list_tag:
                 list_tag = tag
@@ -204,6 +216,10 @@ def render(body, slug, images, preview=False):
             elif quote_line:
                 blocks.append(f"<blockquote>{inline(quote_line[1])}</blockquote>")
         else:
+            if table is not None:
+                if table.add_row(line):
+                    continue
+                flush()
             paragraph.append(line)
     flush()
     if fence:
