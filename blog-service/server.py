@@ -128,6 +128,7 @@ def inline(text):
 def render(body, slug, images, preview=False):
     blocks, paragraph, items = [], [], []
     list_tag, list_start, fence = None, None, None
+    code_language = ""
     code = []
 
     def flush():
@@ -142,7 +143,8 @@ def render(body, slug, images, preview=False):
             list_tag = None
 
     def code_block():
-        blocks.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
+        language = f' data-language="{code_language}"' if code_language else ""
+        blocks.append(f"<pre><code{language}>" + html.escape("\n".join(code)) + "</code></pre>")
         code.clear()
 
     for line in body.splitlines():
@@ -157,6 +159,8 @@ def render(body, slug, images, preview=False):
         if opening:
             flush()
             fence = opening[1]
+            language = re.match(r"\s*([a-zA-Z][a-zA-Z0-9_+.#-]*)(?=\s|$)", opening[2])
+            code_language = language[1].lower() if language else ""
             continue
         setext = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
         if setext and paragraph:

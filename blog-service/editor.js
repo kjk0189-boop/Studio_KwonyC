@@ -2,6 +2,8 @@ const form = document.querySelector('#editor');
 const title = document.querySelector('#post-title');
 const category = document.querySelector('#post-category');
 const body = document.querySelector('#post-body');
+const sourceMirror = document.querySelector('.markdown-source');
+const markdownCode = window.KwonycMarkdownCode;
 const previewTitle = document.querySelector('#published-title');
 const previewCategory = document.querySelector('#published-category');
 const previewBody = document.querySelector('#published-body');
@@ -15,6 +17,35 @@ const categoryPaths = {camp: 'ai-camp', life: 'life'};
 const previewStatus = document.querySelector('#preview-status');
 let previewTimer;
 let previewRevision = 0;
+let coloredSource;
+
+function alignSourceMirror() {
+  sourceMirror.style.width = body.clientWidth + 'px';
+  sourceMirror.style.height = body.clientHeight + 'px';
+  sourceMirror.scrollTop = body.scrollTop;
+  sourceMirror.scrollLeft = body.scrollLeft;
+}
+
+function refreshSourceHighlight() {
+  if (!markdownCode || coloredSource === body.value) return;
+  coloredSource = body.value;
+  sourceMirror.replaceChildren(markdownCode.markdown(coloredSource));
+  if (coloredSource.endsWith('\n')) sourceMirror.append('\u200b');
+  alignSourceMirror();
+}
+
+if (markdownCode) {
+  sourceMirror.hidden = false;
+  body.addEventListener('scroll', alignSourceMirror);
+  body.addEventListener('compositionstart', () => { sourceMirror.hidden = true; });
+  body.addEventListener('compositionend', () => {
+    sourceMirror.hidden = false;
+    refreshSourceHighlight();
+    alignSourceMirror();
+  });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(alignSourceMirror).observe(body);
+  else window.addEventListener('resize', alignSourceMirror);
+}
 
 function schedulePreview() {
   const revision = ++previewRevision;
@@ -30,6 +61,7 @@ function schedulePreview() {
       if (revision !== previewRevision) return;
       // The server escapes raw HTML and renders both preview and public articles.
       previewBody.innerHTML = result.html;
+      markdownCode?.highlightBlocks(previewBody);
       for (const image of previewBody.querySelectorAll('img[data-attachment]')) {
         image.src = images[image.dataset.attachment];
       }
@@ -45,11 +77,14 @@ let publishedAddress = '';
 
 function refresh() {
   const expected = title.value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join('-').slice(0, 70).replace(/-+$/, '') || 'post';
-  const path = '/blog/' + categoryPaths[category.value] + '/' + (openedSlug || expected) + '/';
+  const slug = openedSlug || expected;
+  const week = category.value === 'camp' && /^sk-네트웍스-family-ai-캠프-39기-([1-9][0-9]*)주차-회고$/.exec(slug)?.[1];
+  const path = '/blog/' + categoryPaths[category.value] + '/' + (week ? 'SKN39_' + week : slug) + '/';
   address.textContent = publishedAddress ? decodeURI(publishedAddress) : path + ' (예상)';
   previewTitle.textContent = title.value || '제목 미리보기';
   previewCategory.textContent = category.selectedOptions[0].textContent;
   previewSummary.textContent = summary.value;
+  refreshSourceHighlight();
   schedulePreview();
 }
 

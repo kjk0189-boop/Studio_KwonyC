@@ -4,8 +4,9 @@ import unicodedata
 from urllib.parse import quote
 
 CATEGORY_PATHS = {"camp": "ai-camp", "life": "life"}
-SHORT_PATHS = {("ai-camp", "sk-네트웍스-family-ai-캠프-39기-1주차-회고"): "SKN39_1"}
-LONG_SLUGS = {(category, short): slug for (category, slug), short in SHORT_PATHS.items()}
+WEEKLY_SLUG = "sk-네트웍스-family-ai-캠프-39기-{}주차-회고"
+WEEKLY_SHORT = "SKN39_{}"
+WEEK_NUMBER = r"([1-9][0-9]*)"
 
 
 def is_slug(value):
@@ -24,7 +25,8 @@ def allocate(db, title):
 
 
 def canonical_slug(category, slug):
-    return LONG_SLUGS.get((category, slug), slug)
+    week = re.fullmatch(WEEKLY_SHORT.format(WEEK_NUMBER), slug) if category == CATEGORY_PATHS["camp"] else None
+    return WEEKLY_SLUG.format(week[1]) if week else slug
 
 
 def previous_url(post):
@@ -33,5 +35,6 @@ def previous_url(post):
 
 def public_url(post):
     prefix, slug = post.get("permalinkCategory", "posts"), post["slug"]
-    short = SHORT_PATHS.get((prefix, slug), slug)
+    week = re.fullmatch(WEEKLY_SLUG.format(WEEK_NUMBER), slug) if prefix == CATEGORY_PATHS["camp"] else None
+    short = WEEKLY_SHORT.format(week[1]) if week else slug
     return f"/blog/{prefix}/{quote(short)}/"

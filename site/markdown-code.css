@@ -1,0 +1,21 @@
+.markdown-source {
+  --md-keyword: #6639a2;
+  --md-string: #23643a;
+  --md-comment: #566478;
+  --md-number: #a04716;
+  --md-function: #16549d;
+}
+
+:is(.admin-preview, .blog-article) pre {
+  --md-keyword: #d2baff;
+  --md-string: #b1ebbf;
+  --md-comment: #c0ccdd;
+  --md-number: #ffbd94;
+  --md-function: #a9d2ff;
+}
+
+.md-token-keyword { color: var(--md-keyword); }
+.md-token-string { color: var(--md-string); }
+.md-token-comment { color: var(--md-comment); }
+.md-token-number { color: var(--md-number); }
+.md-token-function { color: var(--md-function); }
