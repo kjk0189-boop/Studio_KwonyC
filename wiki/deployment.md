@@ -76,3 +76,8 @@ validate 성공 후 sudo systemctl reload caddy. 이후 일반 업데이트의 �
 - 운영 무료 한도·MFA·예약 IP·SSH 소스 제한 등은 기존 [체크리스트](checklist.md)의 별도 항목이다.
 
 공식 근거: [Caddy root와 /srv 권장](https://caddyserver.com/docs/caddyfile/directives/root), [validate·reload](https://caddyserver.com/docs/command-line).
+
+## 사이트 소유 확인
+
+- 홈페이지 HTML의 `<head>`에 네이버 서치어드바이저와 Google Search Console의 소유 확인 메타 태그를 넣었다. 외부 HTTPS에서 기본 도메인과 `www`에서 이동하는 홈페이지의 태그 위치와 값을 확인했다.
+- 소유 확인 결과는 두 서비스의 관리 화면에서 사용자가 확인한다. [Studio KWONYC 홈](https://studiokwonyc.com/)
