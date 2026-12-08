@@ -81,3 +81,15 @@ validate 성공 후 sudo systemctl reload caddy. 이후 일반 업데이트의 �
 
 - 홈페이지 HTML의 `<head>`에 네이버 서치어드바이저와 Google Search Console의 소유 확인 메타 태그를 넣었다. 외부 HTTPS에서 기본 도메인과 `www`에서 이동하는 홈페이지의 태그 위치와 값을 확인했다.
 - 소유 확인 결과는 두 서비스의 관리 화면에서 사용자가 확인한다. [Studio KWONYC 홈](https://studiokwonyc.com/)
+
+## 사이트맵·robots.txt·RSS
+
+- 사이트맵에는 홈·작업·소개·기록, Blog와 분류, 발행 글의 대표 주소가 들어간다. [사이트맵](https://studiokwonyc.com/sitemap.xml)
+- RSS는 최근 공개 글의 제목, 주소, 발행일과 본문을 제공한다. 공개 글의 발행과 공개 내리기가 사이트맵·RSS에 자동 반영된다. [RSS](https://studiokwonyc.com/rss.xml)
+- `robots.txt`는 검색 로봇에 사이트맵 위치와 관리자·코딩 경로의 수집 제한을 알려준다. [robots.txt](https://studiokwonyc.com/robots.txt)
+
+### 검색엔진에 제출하기
+
+1. Google Search Console에서 소유 확인한 사이트를 선택한다. **Sitemaps → 새 사이트맵 추가**에서 사이트맵 주소를 입력하고 **제출**한다. 사이트 주소가 미리 표시된 입력란에는 `sitemap.xml`을 넣는다. Google은 루트의 `robots.txt`를 자동으로 읽는다. [Google 사이트맵 도움말](https://support.google.com/webmasters/answer/7451001?hl=ko) · [Google robots.txt 안내](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt?hl=ko)
+2. 네이버 서치어드바이저의 **웹마스터 도구**에서 소유 확인한 사이트를 선택한다. **요청 → 사이트맵 제출**에 사이트맵, **요청 → RSS 제출**에 RSS 주소를 입력한다. [네이버 RSS·사이트맵 제출 안내](https://searchadvisor.naver.com/guide/request-feed)
+3. 네이버의 **검증 → robots.txt**에서 **수집요청**을 눌러 갱신된 크롤링 설정을 알린다. [네이버 robots.txt 안내](https://searchadvisor.naver.com/guide/seo-basic-robots)
