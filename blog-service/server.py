@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 import account
 import addresses
 import coding
+import feeds
 import management
 from markdown_table import PipeTable
 
@@ -126,7 +127,7 @@ def inline(text):
     return "".join(parts)
 
 
-def render(body, slug, images, preview=False):
+def render(body, slug, images, preview=False, *, media_origin=""):
     blocks, paragraph, items = [], [], []
     list_tag, list_start, fence = None, None, None
     code_language = ""
@@ -212,7 +213,8 @@ def render(body, slug, images, preview=False):
                 elif preview:
                     blocks.append(f'<img data-attachment="{html.escape(key)}" alt="{html.escape(alt)}">')
                 else:
-                    blocks.append(f'<img src="/blog/media/{quote(slug)}/{key}" alt="{html.escape(alt)}" loading="lazy">')
+                    source = f"{media_origin}/blog/media/{quote(slug)}/{key}"
+                    blocks.append(f'<img src="{html.escape(source)}" alt="{html.escape(alt)}" loading="lazy">')
             elif quote_line:
                 blocks.append(f"<blockquote>{inline(quote_line[1])}</blockquote>")
         else:
@@ -361,6 +363,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.private_page(path):
             return
         with closing(connect()) as db:
+            if path == "/sitemap.xml":
+                return self.respond(200, feeds.sitemap(db, ORIGIN), "application/xml; charset=utf-8")
+            if path == "/rss.xml":
+                return self.respond(200, feeds.rss(db, ORIGIN, render), "application/rss+xml; charset=utf-8")
             signed_in = account.authorized(db, self.headers)
             if path.startswith("/admin/api/") and not signed_in:
                 return self.json(401, {"error": "관리자 로그인이 필요해요."})

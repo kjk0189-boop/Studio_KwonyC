@@ -66,7 +66,7 @@ if [ ! -f "$secret" ]; then
 fi
 cat > "$fragment" <<'CADDY'
 @blogAdmin path /admin /admin/*
-@blogPublic path /blog/*
+@blogPublic path /blog/* /sitemap.xml /rss.xml
 @coding path /coding /coding/*
 handle @coding {
     header X-Robots-Tag "noindex"
@@ -135,6 +135,9 @@ done
 systemctl enable studio-kwonyc-blog.service >/dev/null
 systemctl reload caddy
 curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/blog/ >/dev/null
+for path in /sitemap.xml /rss.xml; do
+    curl -fsSI --resolve studiokwonyc.com:443:127.0.0.1 "https://studiokwonyc.com$path" >/dev/null
+done
 code=$(curl -sS -o /dev/null -w '%{http_code}' --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/)
 [ "$code" = 303 ]
 curl -fsS --resolve studiokwonyc.com:443:127.0.0.1 https://studiokwonyc.com/admin/login/ >/dev/null
