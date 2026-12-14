@@ -93,3 +93,10 @@ validate 성공 후 sudo systemctl reload caddy. 이후 일반 업데이트의 �
 1. Google Search Console에서 소유 확인한 사이트를 선택한다. **Sitemaps → 새 사이트맵 추가**에서 사이트맵 주소를 입력하고 **제출**한다. 사이트 주소가 미리 표시된 입력란에는 `sitemap.xml`을 넣는다. Google은 루트의 `robots.txt`를 자동으로 읽는다. [Google 사이트맵 도움말](https://support.google.com/webmasters/answer/7451001?hl=ko) · [Google robots.txt 안내](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt?hl=ko)
 2. 네이버 서치어드바이저의 **웹마스터 도구**에서 소유 확인한 사이트를 선택한다. **요청 → 사이트맵 제출**에 사이트맵, **요청 → RSS 제출**에 RSS 주소를 입력한다. [네이버 RSS·사이트맵 제출 안내](https://searchadvisor.naver.com/guide/request-feed)
 3. 네이버의 **검증 → robots.txt**에서 **수집요청**을 눌러 갱신된 크롤링 설정을 알린다. [네이버 robots.txt 안내](https://searchadvisor.naver.com/guide/seo-basic-robots)
+
+## ㅊㅊㅊ Streamlit 앱 배포
+
+- 2026-12-14에 팀 소스 `ad05569`를 앱 전용 릴리스 `20261214T063621Z-ad05569`로 배포했다. 앱은 배포 시점의 팀 CSV로 차량·판매·FAQ 데이터를 읽는다. [공개 앱](https://studiokwonyc.com/chachacha/)
+- `studio-chachacha.service`가 Python 3.13.17과 `uv.lock`에 고정된 환경에서 Streamlit을 실행한다. 자동 시작을 등록했으며 앱 포트는 루프백에 바인딩한다.
+- 사이트의 기존 Caddy 가져오기 경로에 `chachacha.caddy`를 추가했다. `/chachacha`는 `/chachacha/`로 308 이동하며 Streamlit에도 같은 경로 접두사를 설정했다. Caddy 설정 검사와 외부 HTTPS의 앱 상태 응답을 확인했다.
+- 앱을 갱신할 때는 새 릴리스에 잠긴 의존성을 설치하고 앱 서비스의 실행 경로를 전환한 뒤 내부 상태와 공개 화면을 확인한다. 앱 공개를 되돌릴 때는 해당 Caddy 설정 조각을 가져오기 대상에서 옮기고, 전체 설정 검사 뒤 Caddy를 다시 불러온 후 앱 서비스의 자동 시작과 실행을 내린다.
