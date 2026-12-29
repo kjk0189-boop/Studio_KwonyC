@@ -4,6 +4,7 @@
 
 - 게임 코드와 LLM 위키를 별도 공개 저장소에 올리고 GitHub Actions로 GitHub Pages에 배포했다. [게임](https://kjk0189-boop.github.io/folded-rooms/) · [저장소](https://github.com/kjk0189-boop/folded-rooms)
 - 홈페이지 홈과 작업에 게임 소개 카드, 플레이 링크, 소스 링크를 추가했다. 로컬 데스크톱 홈과 모바일 작업에서 카드와 자산을 검증했다. [게임 목록](wiki/games.md)
+- 홈페이지 변경은 bd626c2로 origin/main에 반영했다. 이번 운영 배포 시도는 Oracle VM의 SSH 배너 응답 시간 초과로 시작되지 않았다. 홈페이지 외부 HTTPS 검사도 시간 초과가 발생했다. 마지막으로 읽어 확인한 정적 활성 릴리스는 20261208T014016Z-c5ebb53이다.
 
 ## 2026-12-14 / ㅊㅊㅊ 차추천 앱 배포
 
