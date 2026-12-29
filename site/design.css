@@ -75,14 +75,16 @@ body, button, code, .mini-board span, .small-cross {
 .project-meta { min-height: 64px; }
 .project-description { margin-bottom: 22px; }
 .project-links { margin-top: auto; min-height: 48px; align-content: start; }
-.sudoku-visual {
-  background: #f1f4f9;
+.sudoku-visual { background: #f1f4f9; }
+.folded-visual { background: #eee9fa; text-align: center; padding: 32px 35px; }
+.folded-project { scroll-margin-top: 100px; }
+.sudoku-visual, .folded-visual {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.sudoku-visual > .visual-label, .visual-title { flex-shrink: 0; }
-.sudoku-visual .visual-label, .visual-title { color: var(--ink); }
+:is(.sudoku-visual, .folded-visual) > .visual-label, .visual-title { flex-shrink: 0; }
+:is(.sudoku-visual, .folded-visual) .visual-label, .visual-title { color: var(--ink); }
 .phone-preview {
   position: relative;
   top: auto;
@@ -95,7 +97,8 @@ body, button, code, .mini-board span, .small-cross {
   border-color: #b9c4d6;
   box-shadow: 5px 12px 20px #25205b12;
 }
-.sudoku-visual:hover .phone-preview { transform: rotate(-3deg) translateY(-6px); }
+.folded-visual .phone-preview { border-color: #c7b9e4; }
+:is(.sudoku-visual, .folded-visual):hover .phone-preview { transform: rotate(-3deg) translateY(-6px); }
 .project-corner { color: var(--ink); background: #f1f4f980; border-color: #bfc7d7; }
 .live-label, .tag-label { color: #596a88; }
 .text-link:hover, .project-links a:hover { color: #4b6091; }

@@ -1,5 +1,10 @@
 # Studio KWONYC 작업 인수인계
 
+## 2026-12-29 / 겹겹의 방 출시 준비
+
+- 게임 코드와 LLM 위키를 별도 공개 저장소에 올리고 GitHub Actions로 GitHub Pages에 배포했다. [게임](https://kjk0189-boop.github.io/folded-rooms/) · [저장소](https://github.com/kjk0189-boop/folded-rooms)
+- 홈페이지 홈과 작업에 게임 소개 카드, 플레이 링크, 소스 링크를 추가했다. 로컬 데스크톱 홈과 모바일 작업에서 카드와 자산을 검증했다. [게임 목록](wiki/games.md)
+
 ## 2026-12-14 / ㅊㅊㅊ 차추천 앱 배포
 
 - 팀 프로젝트의 Streamlit 앱을 같은 도메인의 독립 경로에 배포했다. 앱 릴리스는 `20261214T063621Z-ad05569`이며, 차량·판매·FAQ는 배포 시점의 팀 CSV를 읽는다. [ㅊㅊㅊ 차추천](https://studiokwonyc.com/chachacha/)

@@ -8,6 +8,7 @@
 
 - 홈페이지 주소: **https://studiokwonyc.com/** — Oracle VM 배포·외부 HTTPS 검증 완료
 - 대표 게임: [하루 스도쿠](https://kjk0189-boop.github.io/haru-sudoku/) — 기존 GitHub Pages 배포
+- 신규 게임은 [겹겹의 방](https://kjk0189-boop.github.io/folded-rooms/)이며 홈과 작업에서 플레이 링크로 소개합니다.
 - [LLM 위키](wiki/README.md) · [진행 체크리스트](wiki/checklist.md) · [디자인 방향과 참고 사이트](wiki/homepage-design.md)
 - [로고 다운로드·Illustrator 편집 안내](assets/branding/README.md)
 
