@@ -15,7 +15,7 @@ graph TD
   index --> asset7["site/assets/studio-kwonyc-white.svg"]
   index --> asset8["site/blog.css"]
   index --> asset9["site/blog/index.html"]
-  index --> asset10["site/design.css"]
+  index --> asset10["site/design.css?v=20261230-2"]
   index --> asset11["site/favicon.svg"]
   index --> asset12["site/fonts.css"]
   index --> asset13["site/index.html"]
