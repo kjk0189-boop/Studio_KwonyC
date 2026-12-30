@@ -5,6 +5,7 @@
 - 방을 드나들고 다른 방을 밀어 넣는 상자 밀기 퍼즐이다. 14개 스테이지, 별 등급, 튜토리얼을 제공한다. [게임 저장소](https://github.com/kjk0189-boop/folded-rooms)
 - 홈과 작업에 표시하는 카드의 플레이 버튼은 별도 GitHub Pages 주소로 이동한다. [겹겹의 방 플레이](https://kjk0189-boop.github.io/folded-rooms/)
 - 기획, 구현 기준, 검증 기록은 게임 저장소 안에 있다. [겹겹의 방 LLM 위키](https://github.com/kjk0189-boop/folded-rooms/tree/main/docs/wiki)
+- 2026-12-30 운영 홈페이지에서 카드와 플레이 연결을 확인했다. [Studio KWONYC 게임 카드](https://studiokwonyc.com/work/#folded-rooms)
 
 ## 하루 스도쿠
 
